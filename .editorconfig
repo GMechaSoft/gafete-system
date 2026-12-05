@@ -1,0 +1,30 @@
+# Editor configuration, see https://editorconfig.org
+# Baseline for the whole monorepo (backend, mobile, admin web, verify web).
+# Formatting tools (Prettier, linters) must agree with these values.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Source code: TypeScript / JavaScript (Node, NestJS, Angular, React, React Native).
+# quote_type is not part of the core spec; some editors honor it, Prettier enforces it.
+[*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}]
+quote_type = single
+
+# Markdown: trailing double spaces are meaningful line breaks; long lines are allowed.
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+
+# Make requires tabs for recipes.
+[{Makefile,*.mk}]
+indent_style = tab
+
+# Windows-only scripts keep CRLF line endings.
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
