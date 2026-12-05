@@ -19,14 +19,14 @@ Greenfield: only documentation exists. There is no code, build tooling or test s
 
 ## Documentation layout
 
-Conventions and the ADR index: `docs/README.es.md`.
+The root `README.md` (Spanish, source of truth) and `README.en.md` (translation) are the single entry point: first the public, client-facing pitch with the verification flow image (`docs/assets/verification-flow.es.png`), then the technical documentation (docs map, conventions, ADR index). They are the exception to the `.es.md` suffix rule because GitHub renders `README.md`. Keep the pitch's claims consistent with the requirements and ADRs (code lifetime, roles, scope) and update both files together.
 
 | Path | Contents |
 | --- | --- |
 | `docs/stories/HU-001/` | The single current story. `README` (narrative, scope), `functional-requirements` (RF-01…13, recorded decisions, open questions), `acceptance-criteria` (CA-01…62; CA-42 and CA-50 withdrawn, never reuse IDs; Given/When/Then — map tests to them), `non-functional-requirements` (by category, with a traceability table to old IDs). `archive/` holds the original `HU-001.1`/`HU-001.2` files, superseded — do not edit or cite them. |
 | `docs/architecture/overview` | Target layered architecture, mapping flow, mobile layering, stack. |
 | `docs/architecture/reference-projects` | What to migrate from the user's previous projects (see below) and what not to. |
-| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–016 (index in `docs/README`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
+| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–016 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
 
 Requirements say *what*; the *how* goes in ADRs or `architecture/`. Do not implement anything resting on a **Proposed** ADR or an open question in `functional-requirements` without asking the user first (none are open right now; check the file before starting).
 
@@ -104,4 +104,4 @@ Verification contracts should accept optional context fields and pluggable valid
 
 Jest/Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; lint + typecheck; `dependency-cruiser` rules enforcing layer boundaries in CI (ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging.
 
-Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/` and `CLAUDE.md`: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.
+Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/`, `CLAUDE.md` and the root READMEs: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.

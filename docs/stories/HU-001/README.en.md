@@ -41,7 +41,7 @@ Related documents outside the story:
 
 - Target architecture and stack: [`../../architecture/overview.en.md`](../../architecture/overview.en.md)
 - Lessons from previous projects: [`../../architecture/reference-projects.en.md`](../../architecture/reference-projects.en.md)
-- Decisions: [ADR index](../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.en.md).
+- Decisions: [ADR index](../../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.en.md).
 
 ## History
 

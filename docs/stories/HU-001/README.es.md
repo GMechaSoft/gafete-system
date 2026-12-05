@@ -41,7 +41,7 @@ Documentos relacionados fuera de la historia:
 
 - Arquitectura objetivo y stack: [`../../architecture/overview.es.md`](../../architecture/overview.es.md)
 - Lecciones de proyectos previos: [`../../architecture/reference-projects.es.md`](../../architecture/reference-projects.es.md)
-- Decisiones: [índice de ADRs](../../README.es.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.es.md).
+- Decisiones: [índice de ADRs](../../../README.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.es.md).
 
 ## Historial
 
