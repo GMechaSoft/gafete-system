@@ -103,3 +103,5 @@ Verification contracts should accept optional context fields and pluggable valid
 ## Quality & tooling (planned)
 
 Jest/Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; lint + typecheck; `dependency-cruiser` rules enforcing layer boundaries in CI (ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging.
+
+Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/` and `CLAUDE.md`: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.

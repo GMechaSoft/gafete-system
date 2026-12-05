@@ -1,0 +1,18 @@
+# Prettier already skips node_modules and VCS folders.
+
+# Bilingual documentation is hand-formatted; reformatting tables would create
+# noisy diffs and desync the .es/.en pairs.
+docs/
+CLAUDE.md
+
+# Generated or third-party output.
+pnpm-lock.yaml
+**/dist/
+**/build/
+**/coverage/
+**/.turbo/
+**/.angular/
+**/.expo/
+**/android/
+**/ios/
+**/*.generated.ts
