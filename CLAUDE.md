@@ -1,0 +1,105 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Language
+
+- Reason, write code, code comments/docstrings and commit messages in **English**.
+- Talk to the user in **Spanish**.
+- Everything under `docs/` is bilingual, with a language suffix before the extension:
+  - `<name>.es.md` — Spanish, **source of truth**.
+  - `<name>.en.md` — English translation, opening with a note that links to the `.es.md` file.
+  - Create or change both files in the same change.
+  - Identifiers are language-neutral and identical in both versions: `HU-NNN`, `RF-NN`, `RNF-<CAT>-NN` (`SEG`, `PRI`, `RND`, `ESC`, `ARC`, `MNT`, `UX`), `ADR-NNN`. Cite them in code, tests and commits.
+- `CLAUDE.md` stays English-only.
+
+## Project status
+
+Greenfield: only documentation exists. There is no code, build tooling or test setup yet. When scaffolding, update this file with the real build/lint/test commands (including how to run a single test).
+
+## Documentation layout
+
+Conventions and the ADR index: `docs/README.es.md`.
+
+| Path | Contents |
+| --- | --- |
+| `docs/stories/HU-001/` | The single current story. `README` (narrative, scope), `functional-requirements` (RF-01…13, recorded decisions, open questions), `acceptance-criteria` (CA-01…62; CA-42 and CA-50 withdrawn, never reuse IDs; Given/When/Then — map tests to them), `non-functional-requirements` (by category, with a traceability table to old IDs). `archive/` holds the original `HU-001.1`/`HU-001.2` files, superseded — do not edit or cite them. |
+| `docs/architecture/overview` | Target layered architecture, mapping flow, mobile layering, stack. |
+| `docs/architecture/reference-projects` | What to migrate from the user's previous projects (see below) and what not to. |
+| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–016 (index in `docs/README`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
+
+Requirements say *what*; the *how* goes in ADRs or `architecture/`. Do not implement anything resting on a **Proposed** ADR or an open question in `functional-requirements` without asking the user first (none are open right now; check the file before starting).
+
+## Reference projects (lab lineage)
+
+The user's previous projects are deliberate sources of patterns. Read them only when porting a specific pattern:
+
+- `/home/gmechasoft/workspace/personal-projects/finance-app` (.NET 8): `ValidationSet` validation SDK (`finance-app-api/src/Finance.Domain/Sdk/Validations/`), explicit `IEntityMapper`, create/rehydrate constructors, `AppException` hierarchy + `ExceptionMiddleware`, `Sdk/` split, NetArchTest boundaries.
+- `/home/gmechasoft/workspace/learning/learning-node-netjs-typeorm` (NestJS 12 + TypeORM, Expo): feature folders (`tareas-webapi/src/modules/<m>/{domain,application,infrastructure,api}`; the layout itself is superseded by ADR-009 packages). Known gaps there that must **not** be copied: no CQRS bus, inline mapping, domain entities returned from controllers, `@nestjs/common` exceptions in the application layer, `serial` ids, `synchronize: true`.
+
+## What the system is
+
+A digital employee badge ("gafete") system:
+
+- **Collaborator mode** (mobile): shows a badge (photo, name, minimal data) plus a QR code that carries only an **opaque, short-lived token**. Requires strong hardware-backed biometrics (reject 2D/weak face unlock) **every time the app enters or returns to the foreground** — no background grace timers. The code rotates every **120 s**, TTL = interval + **5 s** (125 s; both configurable), continuous rotation stops after **5 min** and biometrics is required again. Automatic rotations are **not** audited.
+- **Client mode** (same mobile app): scans the QR without login, calls the backend with the token, and displays identity data **resolved server-side** (never trust what the collaborator device renders). Location is optional and must never block verification.
+- Backend validates the token exists, is unexpired, is **single-use** (consumed atomically on the first lookup, so verification is a command), and that the collaborator is **active** (suspended/retired → no issuance, verification rejected).
+- **One valid code per collaborator:** issuing a new code (rotation or manual refresh) atomically invalidates the previous one (ADR-010 §6). A consumed QR is not replaced automatically; the collaborator has a refresh button (only while unlocked, inside the 5-min window, never extending it). The backend rate-limits issuance per collaborator (min. 10 s between codes, configurable). A refresh issues a code with full TTL and restarts the app's rotation timer (rotation is scheduled one full interval after the **last** issuance, so it never hits the rate limit). Neither rotations nor refreshes are audited.
+- **Collaborator auth (ADR-002):** username + password on first access per device, with a mandatory change of the initial password on first sign-in. Mobile passkeys are out of the MVP (ADR-002 §8). **One device per collaborator:** a server-side session table allows one active session; signing in elsewhere or an HR password regeneration revokes it, and code issuance checks it. The session has no time expiry; afterwards only local auth. **Android MVP (ADR-002):** Class 3 biometrics only; no device-credential fallback until a later iteration adds a native module reading `PASSWORD_COMPLEXITY_HIGH` (Expo can't tell PIN, pattern and password apart). **iOS:** biometrics only, no passcode fallback. The app has no PIN of its own. Every issuance/renewal checks both collaborator status and the active device session (cacheable in Redis per collaborator; the cache is deleted after commit on session revocation and on suspension/termination). Revoking a device session also deletes the collaborator's current code in Redis after commit (`revokeCurrent`, ADR-010 §6), so codes from the revoked device fail verification (CA-43).
+- **Initial access (ADR-012):** random per-collaborator password (CSPRNG, hashed, must-change flag, shown only to HR in the onboarding response, never logged) behind an `InitialAccessProvisioner` port; an email-invitation adapter comes later. Human Resources – Manager can regenerate a forgotten password (same rules; it also revokes the device session). Generated passwords expire at the end of the day they were issued. Corporate email is mandatory at onboarding. Admin accounts (HR, Administrator) get a random initial password under the same rules, shown only to their creator — except an Administrator created pending by HR: no password at creation; it is generated on enablement and shown only to the enabler (Administrator or recovery), so HR can never sign in first and register its own passkey (ADR-012 §5). The first-Administrator wizard sets its own password.
+- **Admin web auth (ADR-013, RF-12):** username + password + passkey (WebAuthn, user verification required), enrolled on first sign-in. Several passkeys per user. **Server code (ADR-014):** a secret in env vars / private config; without it neither the wizard nor recovery exists. The first-Administrator wizard exists only while no Administrator exists; recovery is disabled by default and enabled at application startup via config. Recovery may only enable a pending Administrator or add a passkey to an Administrator who proves their password. Never return or log the code. Single use, expiry, rate limiting and intruder protection are **deferred and block production**. **Web session (ADR-015):** opaque 32-byte id (hash stored) in a `__Host-session` cookie (`HttpOnly`, `Secure`, `SameSite=Strict`) backed by a revocable PostgreSQL session — never `localStorage`/`sessionStorage`/JWT in the browser; Angular's double-submit XSRF token on state changes; id re-issued after the second factor. Unchecked "Keep me signed in": session cookie + 30 min idle; checked: sliding up to a 30-day absolute cap (all configurable). Sensitive actions need a passkey assertion from the last 5 min (`401` + `REAUTHENTICATION_REQUIRED`). Disabling the account, resetting passkeys, or changing role or password revokes all its sessions.
+- **Roles:** Collaborator (own badge only, no admin access); Human Resources – Viewer (read-only, collaborators only — cannot see admin users); Human Resources – Manager (onboard, edit, suspend/terminate, regenerate passwords, create/enable/disable HR accounts, view admin users, create Administrators **pending enablement**, disable Administrators); Administrator (Manager permissions + create enabled Administrators, enable/reactivate Administrators, reset other admins' passkeys — reset deletes them, the user re-registers on next sign-in, the admin never sees them; audit log reading later). Several Administrators allowed; at least one must always stay enabled. **HR can never enable or reactivate an Administrator.** HR roles and Administrator use an **Angular web app** (ADR-011); every permission is enforced in the backend, the UI only hides actions.
+- **Browser verification (RF-13, ADR-016):** clients without the app verify from any browser (phone camera, desktop webcam, or typing). `apps/verify-web` is a lightweight public React + Vite SPA (no login, no cookies), opened directly or embedded via iframe in each company's own public site — allowed origins via `CSP frame-ancestors` from deployment config, CORS on the public API only for the verify-web origin, branding per deployment, one deployment per company that buys the software (no multi-tenancy). **One code per issuance**, the same in the QR (`https://<domain>/v#<code>`, fragment never reaches server logs) and written under it; same timing, expiry and single use for scanning and typing. Always alphanumeric Crockford Base32 (case-insensitive, no special characters, no numeric-only option); per company: typing on/off and length 4–12, **default 4 characters** (startup `WARN` below 6). Typing off → 32 random bytes base64url, scan only. Stored as `badge-code:<HMAC-SHA256(pepper, code)>` (pepper outside Redis). Per-IP failure limit with progressive blocking (`429`), global failure alert; emergency exit = disable typing. ADR-016 §8 has the risk table. Threat model: verification is in person — reception compares the **server-returned** photo with the person present, so a guessed code cannot impersonate anyone (residual risks: exposing a random collaborator's name/photo, consuming their code). Every verified-record screen (Client mode and verify-web) shows a non-hideable "compare this photo with the person" prompt (ADR-016 §9, CA-62).
+- **Mapping to responses (ADR-007):** application mappers turn aggregates into use-case DTOs that copy only what is needed (e.g. `AdminUserDto` without password hash, passkeys or sessions); HTTP presenters turn those into response DTOs. Never serialize a domain object.
+- Out of scope for HU-001: audit log reading, email invitations, **iOS** (MVP is Android-only).
+
+## Architecture (target)
+
+### Backend — Node.js + TypeScript + NestJS, Hexagonal + tactical DDD + CQRS
+
+Layout (ADR-009): one pnpm workspace + Turborepo for backend, mobile and web; one package per layer (own `package.json`, `tsconfig` project references), organized by feature inside (`collaborator/`, `device-session/`, `badge/`, `admin-identity/`, `audit/`…).
+
+- `apps/public-api`, `apps/admin-api`: controllers + transport DTOs in `src/http/<feature>`; `apps/worker-audit`: RabbitMQ consumers in `src/consumers`. Each app's `src/composition/` (root module, port bindings, config, `main.ts`) is the **only** place that knows concrete adapters. `apps/mobile`, `apps/admin-web`, `apps/verify-web` import only `@gafete/contracts`.
+- Allowed dependencies: `@core/domain` → nothing (its reusable kernel lives in its own `src/sdk/`); `@core/application` → domain, `@nestjs/cqrs`; `@adapters/http-common` and `apps/*/src/http` → `@core/application` only (never domain: the application re-exports error types and validation limits such as `CollaboratorLimits`); `@adapters/persistence-common` → nothing (`PersistenceMapper<TDomain, TRecord>` contract + shared mapping helpers, for any store); `@adapters/persistence-typeorm-base` → domain, application, persistence-common, typeorm; `@adapters/persistence-typeorm-postgres` → base (only engine; another engine = sibling package); `@adapters/{token-store-redis,messaging-rabbitmq,audit-sinks,security}` → application (and domain for domain ports; `token-store-redis` also → persistence-common).
+- Ports: interfaces without `I` prefix + exported `Symbol` token (`CollaboratorRepository` / `COLLABORATOR_REPOSITORY`).
+- Transactions: `UnitOfWork` is an application port; the **handler** defines the boundary. Domain decides, never opens or commits. One aggregate per transaction; cross-aggregate atomicity only when security requires it (e.g. password regeneration + device-session revocation).
+
+**Two APIs, two processes (ADR-009, RNF-SEG-04/ARC-05):** controllers live in `apps/public-api/src/http` (mobile collaborator + client: device sign-in, password change, QR issue/refresh/verify; internet-facing) or `apps/admin-api/src/http` (HR/Administrator: management, wizard, recovery; internal network only). Admin routes must not exist (not even compile) in the public process. Both dispatch the same commands/queries and share domain, application and infrastructure; never duplicate a rule per API. Separate auth (token issuer/audience), CORS, rate limits and OpenAPI contract per API; the two apps never import each other.
+
+- `@core/domain` — aggregates, value objects, invariants, domain events, ports (interfaces with explicit `Symbol` injection tokens). **No imports** of NestJS, TypeORM/ORM, SQL, Redis, RabbitMQ or any framework. Validation via the in-house `ValidationSet` (ADR-006): accumulates `{ field, code, params }` errors, no formatted messages. Limits are exported constants that edge DTOs reuse via the application's re-export. Aggregates expose `create()` (validates) and `reconstitute()` (no validation, mappers only) (ADR-007).
+- `@core/application` — commands/queries/handlers using **`@nestjs/cqrs`** (`CommandBus`/`QueryBus`/`EventBus`), as vertical slices. Do not hand-roll a bus. Throws framework-free errors, never `@nestjs/common` HTTP exceptions (ADR-008).
+- `@adapters/*` — port adapters:
+  - **PostgreSQL**: source of truth for master identity/employment status + lightweight audit. TypeORM migrations; no `synchronize`.
+  - **Redis/Valkey**: ephemeral QR tokens with TTL and atomic consumption (`GETDEL` / Lua). Never store rotating tokens in relational tables. Key by `HMAC-SHA256(pepper, code)`, never the raw code (ADR-010, ADR-016).
+  - **RabbitMQ**: audit only. Publish after commit with publisher confirms and a bounded in-memory background retry; never block or fail the business operation; count/log dropped events by `event_id`. No outbox for now.
+  - **Detailed audit sinks**: ClickHouse / Loki / S3-compatible object storage.
+  - ORM entities live **only** in `persistence-typeorm-base`. Every store (TypeORM entity, Redis value) converts with one stateless `PersistenceMapper` (from `@adapters/persistence-common`) per aggregate and store, kept in that adapter's package (ADR-007). No inline mapping, no auto-mapping libraries.
+- `apps/*/src/http` — thin controllers delegating to buses; one DTO per use case validated with class-validator (`whitelist`, `forbidNonWhitelisted`, `transform`; reject empty/whitespace strings); explicit response DTOs (never serialize aggregates or ORM entities); a single global exception filter producing `problem+json` (`400` validation, `422` business rule, `404`, `409`, `401` unauthenticated, `403` forbidden, `429` rate limit with `Retry-After`; `500` only for unexpected errors, no stack traces). All badge-verification failures return one identical public response (ADR-008). Validate critical env vars at startup.
+
+Explicit mapping at every boundary: `API DTO ↔ Command/Query/App DTO ↔ Domain model (create()/reconstitute()) ↔ DB entity / cache schema`.
+
+Identifiers (ADR-010): UUIDv7 for entities; verification codes come from a CSPRNG in the configured format (ADR-016), never UUIDs, never logged.
+
+### Audit (two tiers, async)
+
+Auditable events (collaborator auth/lock, QR scans/validations, collaborator status changes) are published to RabbitMQ and must never block or slow the main flow. Consumers write a lightweight row to PostgreSQL and an enriched record (incl. optional location) to the detailed store. Every event carries an `event_id` for correlation.
+
+Device-only events (local auth success/failure, badge locks) reach the audit through a batch ingestion endpoint in the public API (ADR-004): outside the core (application handler → `AuditPublisher`, no domain), closed list of event types, collaborator/session taken from the device credential never from the body, app-generated UUIDv7 `event_id` deduplicated by the worker, `202` after broker confirm / `503` so the app retries, bounded local queue on the phone that never blocks the UI.
+
+### Mobile — React Native + Expo + Expo Router (single app, role selector)
+
+**Expo Go only for the MVP (ADR-001):** use only modules shipped in Expo Go (`expo-camera`, `expo-local-authentication`, `expo-secure-store`, `expo-location`, `react-native-qrcode-svg`, `AppState`). Do not add libraries with custom native code; anything needing it (device-credential complexity, mobile passkeys) is deferred and goes behind the platform ports. The release APK is built with EAS Build or `expo prebuild`.
+
+Layering: `ui` (screens/components) → `hooks` / state machine → `api` (HTTP client) → `types` (contracts). **Android-only MVP (ADR-001):** every native capability goes through platform ports (`DeviceSecurityInspector`, `LocalAuthenticator`, `SecureSessionStore`) with `*.android.ts` adapters now and `*.ios.ts` later; the accept/reject policy is a pure function (`resolveLocalAuthMethod`). The Android credential-complexity native module is deferred (ADR-002); `DeviceSecurityInspector` reports complexity as `unknown` until then. Collaborator mode is a state machine with a `LOCKED` state driven by foreground events, rotation timer and the 5-minute cap. Keep it in `hooks/`, testable without UI. Role choice may be persisted locally but must remain switchable. Prefer contracts shared/synced with the backend.
+
+### Admin web — Angular 21+ (latest stable), ADR-011
+
+Separate SPA for Human Resources and Administrator, consuming the **admin API** (internal network only, ADR-009), organized by `features/` with HTTP services apart from components, Vitest, served by nginx proxying `/api/`. Baseline: `finance-app-ui` (Angular 22) in finance-app. Keep API contracts in sync across backend, mobile and web (shared package or OpenAPI-generated types).
+
+### Extensibility (ADR-005)
+
+Verification contracts should accept optional context fields and pluggable validation policies so future phases (client authentication, mandatory location, pre-authorized visits) can be added without rewriting the core flow.
+
+## Quality & tooling (planned)
+
+Jest/Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; lint + typecheck; `dependency-cruiser` rules enforcing layer boundaries in CI (ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging.
