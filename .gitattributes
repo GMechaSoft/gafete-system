@@ -1,0 +1,28 @@
+# Normalize line endings in the repository regardless of each contributor's
+# editor or core.autocrlf setting. Keep in sync with .editorconfig.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets: no line-ending conversion, no textual diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.p12 binary
+
+# Generated lockfile: collapsed in code review UIs.
+pnpm-lock.yaml linguist-generated=true
