@@ -81,6 +81,10 @@ Gafete Digital relies on widely used industry technologies, which makes it easie
 | Secure access | Phone biometrics and passkeys | Protect the badge and the portal. |
 | Installation | Docker containers | Deploy consistently across environments. |
 
+## License
+
+Source-available for evaluation, not open source. You may view, clone, run with test data and modify the project to evaluate it; production or commercial use requires an agreement with the owner (managed service, self-hosted deployment or source code delivery). Full terms in [LICENSE.md](LICENSE.md) (Spanish, binding) and [LICENSE.en.md](LICENSE.en.md) (English reference translation). Contact: gmechasoft@gmail.com.
+
 ## Technical documentation
 
 Verifiable digital badge system: unified Client/Collaborator mobile app, React web verification, Angular admin interface and NestJS backend. Entry points: the [HU-001](docs/stories/HU-001/README.en.md) story (requirements and acceptance criteria) and the [target architecture](docs/architecture/overview.en.md).

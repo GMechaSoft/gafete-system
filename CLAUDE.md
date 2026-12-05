@@ -100,8 +100,17 @@ Separate SPA for Human Resources and Administrator, consuming the **admin API** 
 
 Verification contracts should accept optional context fields and pluggable validation policies so future phases (client authentication, mandatory location, pre-authorized visits) can be added without rewriting the core flow.
 
+## Licensing
+
+Source-available under a custom evaluation license (`LICENSE.md`, Spanish, binding; `LICENSE.en.md`, reference translation; update both together). Not open source: production or commercial use requires a contract with the owner.
+
+- Every `package.json` (root and packages) has `"private": true` and `"license": "SEE LICENSE IN LICENSE.md"`; never publish packages to a public registry.
+- Third-party dependencies keep their own licenses. Do not add copyleft or source-available dependencies (GPL, AGPL, LGPL in bundled code, SSPL, BUSL…) without asking: source code may be delivered to clients. Add a dependency-license check to CI when the workspace is scaffolded.
+- External contributions are merged only after the contributor signs a rights-assignment agreement with the owner (LICENSE §7).
+- No per-file license headers; the root license covers the repository.
+
 ## Quality & tooling (planned)
 
 Jest/Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; lint + typecheck; `dependency-cruiser` rules enforcing layer boundaries in CI (ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging.
 
-Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/`, `CLAUDE.md` and the root READMEs: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.
+Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/`, `CLAUDE.md`, the root READMEs and licenses: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.

@@ -81,6 +81,10 @@ Gafete Digital se apoya en tecnologías ampliamente usadas en la industria, lo q
 | Acceso seguro | Biometría del teléfono y llaves de acceso (*passkeys*) | Proteger el gafete y el portal. |
 | Instalación | Contenedores Docker | Desplegar de forma consistente en distintos entornos. |
 
+## Licencia
+
+Código visible con fines de evaluación, no de código abierto. Puede ver, clonar, ejecutar con datos de prueba y modificar el proyecto para evaluarlo; el uso productivo o comercial requiere un acuerdo con el titular (servicio administrado, instalación propia o entrega del código fuente). Condiciones completas en [LICENSE.md](LICENSE.md). Contacto: gmechasoft@gmail.com.
+
 ## Documentación técnica
 
 Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador, verificación web en React, interfaz administrativa en Angular y backend NestJS. Puntos de entrada: la historia [HU-001](docs/stories/HU-001/README.es.md) (requerimientos y criterios de aceptación) y la [arquitectura objetivo](docs/architecture/overview.es.md).

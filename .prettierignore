@@ -6,6 +6,8 @@ docs/
 CLAUDE.md
 /README.md
 /README.en.md
+/LICENSE.md
+/LICENSE.en.md
 
 # Generated or third-party output.
 pnpm-lock.yaml
