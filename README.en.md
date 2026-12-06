@@ -118,7 +118,7 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [006](docs/adr/ADR-006-domain-validation-sdk.en.md) | Domain validation SDK | Accepted |
 | [007](docs/adr/ADR-007-explicit-mapping-and-factories.en.md) | Explicit mappers and `create` / `reconstitute` factories | Accepted |
 | [008](docs/adr/ADR-008-error-taxonomy-and-http-mapping.en.md) | Error taxonomy and a single HTTP translation | Accepted |
-| [009](docs/adr/ADR-009-backend-architecture.en.md) | Backend architecture: pnpm monorepo, per-layer packages, two APIs in separate processes | Accepted |
+| [009](docs/adr/ADR-009-backend-architecture.en.md) | Backend architecture: pnpm monorepo, per-layer packages, two APIs in separate processes | Accepted; amended by 019 |
 | [010](docs/adr/ADR-010-identifiers-and-qr-tokens.en.md) | UUIDv7 identifiers and opaque verification codes | Accepted |
 | [011](docs/adr/ADR-011-angular-admin-web.en.md) | Angular admin web interface | Accepted |
 | [012](docs/adr/ADR-012-initial-access-provisioning-port.en.md) | Initial access provisioning port | Accepted |
@@ -126,4 +126,6 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.en.md) | Server code for the first Administrator and recovery | Accepted |
 | [015](docs/adr/ADR-015-admin-web-session.en.md) | Admin web session: HttpOnly cookie, server-side session and a capped "Keep me signed in" | Accepted |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.en.md) | Browser verification: lightweight React web app, embeddable via iframe, and a single configurable code | Accepted |
-| [017](docs/adr/ADR-017-workspace-tooling-baseline.en.md) | Workspace tooling baseline: versions, ESM, Vitest, ESLint, contracts, logging and local environment | Accepted |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.en.md) | Workspace tooling baseline: versions, ESM, Vitest, ESLint, contracts, logging and local environment | Accepted; amended by 018 and 019 |
+| [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.en.md) | Password hashing with Argon2id from `node:crypto`, on the latest stable Node release | Accepted |
+| [019](docs/adr/ADR-019-process-configuration-runtime-common.en.md) | Process configuration and startup: the `runtime-common` package and one schema per adapter | Accepted |

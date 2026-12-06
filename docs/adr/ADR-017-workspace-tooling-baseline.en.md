@@ -2,7 +2,7 @@
 
 > English translation of [ADR-017-workspace-tooling-baseline.es.md](ADR-017-workspace-tooling-baseline.es.md). The Spanish version is the source of truth.
 
-**Status:** Accepted · **Date:** 2026-12-06 · **Related:** RNF-SEG-03, RNF-MNT-01, RNF-ARC-01, [ADR-001](ADR-001-mobile-app.en.md), [ADR-003](ADR-003-redis-tokens-postgresql-master-data.en.md), [ADR-004](ADR-004-two-tier-async-audit.en.md), [ADR-009](ADR-009-backend-architecture.en.md), [ADR-011](ADR-011-angular-admin-web.en.md), [ADR-016](ADR-016-web-verification-and-manual-code.en.md)
+**Status:** Accepted; §1 (Node.js) amended by [ADR-018](ADR-018-password-hashing-argon2id-node-crypto.en.md) and §6 by [ADR-019](ADR-019-process-configuration-runtime-common.en.md) · **Date:** 2026-12-06 · **Related:** RNF-SEG-03, RNF-MNT-01, RNF-ARC-01, [ADR-001](ADR-001-mobile-app.en.md), [ADR-003](ADR-003-redis-tokens-postgresql-master-data.en.md), [ADR-004](ADR-004-two-tier-async-audit.en.md), [ADR-009](ADR-009-backend-architecture.en.md), [ADR-011](ADR-011-angular-admin-web.en.md), [ADR-016](ADR-016-web-verification-and-manual-code.en.md)
 
 ## Context
 

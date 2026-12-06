@@ -15,11 +15,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Scaffolding phase a is in place (ADR-017): pnpm workspace + Turborepo, `@core/domain` (`ValidationSet` ported from finance-app, error hierarchy, `Clock`), `@core/application` (application errors, `UnitOfWork`, `AuditPublisher`), `@adapters/http-common`, `@adapters/persistence-common`, and the `public-api` / `admin-api` composition roots serving `/health`. Pending: `apps/worker-audit` and the remaining adapters, `@gafete/contracts`, and the mobile, admin-web and verify-web apps. No business use case is implemented yet.
+Backend scaffolding is in place (ADR-017, ADR-019):
+
+- `@core/domain`: `ValidationSet` ported from finance-app, error hierarchy, `Clock`.
+- `@core/application`: application errors, `UnitOfWork`, `AuditPublisher`.
+- `@adapters/runtime-common`: validated configuration, logging, standalone bootstrap.
+- `@adapters/http-common`.
+- Adapter skeletons: each has a configuration schema, a connection factory and feature folders. They are `persistence-common`, `persistence-typeorm-base`, `persistence-typeorm-postgres`, `token-store-redis`, `messaging-rabbitmq`, `audit-archive-s3` and `security` (empty until its first use case).
+- `@gafete/contracts`.
+- Composition roots: `public-api` and `admin-api` serve `/health`; `worker-audit` starts and exits.
+
+No app wires an adapter yet: each is connected when its first use case arrives (ADR-019 §4). Pending: the mobile, admin-web and verify-web apps. No business use case is implemented yet.
 
 ## Commands
 
-Node ≥ 24.11 (`.nvmrc`: 26), pnpm through Corepack (`packageManager`). Run from the repository root:
+Node 26, pinned in the root `devEngines.runtime` (ADR-018): pnpm downloads it and runs every script with it, whatever Node is installed globally. pnpm itself is pinned by `packageManager`. Use `pnpm exec`, not `npx`: npm refuses the repository under another Node (`EBADDEVENGINES`). Run from the repository root:
 
 | Command | What it does |
 | --- | --- |
@@ -30,6 +40,8 @@ Node ≥ 24.11 (`.nvmrc`: 26), pnpm through Corepack (`packageManager`). Run fro
 | `pnpm lint` | ESLint, type-aware, including the naming rules of `coding-conventions`. |
 | `pnpm lint:arch` | Build, then the dependency-cruiser layer rules (ADR-009 §8). |
 | `pnpm check:licenses` | Dependency license allow-list; reviewed exceptions live in `scripts/check-licenses.mjs`. |
+| `pnpm contracts:generate` | Build both APIs, emit `apps/<api>/openapi.json` (Nest preview mode, no config or infrastructure) and regenerate `packages/contracts/src/generated` with openapi-typescript. Commit the results; never edit them by hand. |
+| `pnpm contracts:check` | `contracts:generate`, then fail if the committed contracts are stale. |
 | `pnpm format` / `pnpm format:check` | Prettier. |
 | `docker compose up -d --wait` | Local PostgreSQL (port 5433), Valkey and RabbitMQ; needs `.env` copied from `.env.example`. |
 
@@ -40,14 +52,15 @@ pnpm --filter @core/domain exec vitest run src/sdk/validation/validation-set.spe
 pnpm --filter @core/domain exec vitest run -t "between is inclusive"
 ```
 
-Run an API: `pnpm build`, copy `apps/public-api/.env.example` to `apps/public-api/.env`, then `pnpm --filter @apps/public-api start`.
+Run a process: `pnpm build`, copy `apps/<app>/.env.example` to `apps/<app>/.env`, then `pnpm --filter @apps/public-api start` (or `admin-api`, `worker-audit`). `start` loads `.env` with Node's `--env-file-if-exists`; variables already in the environment win.
 
 Workspace mechanics:
 
 - Packages resolve each other through their built `dist/` (`exports` in `package.json`), so dependents need `pnpm build` first; Turborepo does it for `build`, `typecheck` and `test`.
 - ESM everywhere (`"type": "module"`, `nodenext`): relative imports carry the `.js` extension. Vitest's default transformer emits decorator metadata from the tsconfig; no SWC.
 - Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. A new package copies an existing one's `package.json`, `tsconfig.json` and `tsconfig.build.json`, and is added to `ALLOWED_PACKAGE_DEPENDENCIES` in `.dependency-cruiser.cjs`.
-- No CI yet (each client chooses the platform, ADR-017 §8): run `build`, `typecheck`, `test`, `lint`, `lint:arch` and `check:licenses` locally before committing.
+- Configuration (ADR-019): each process has a schema extending `RuntimeConfig`/`HttpAppConfig`, and each connected adapter exports its own (`PostgresConfig`, `ValkeyConfig`…). The composition root passes them all to `HttpPlatformModule.forRoot(AppConfig, [AdapterConfig…])` or `RuntimePlatformModule.forRoot(...)`. They are validated together at startup and injected by class. Every property is an environment variable with a class-validator decorator and an explicit type (decorator metadata drives the conversion).
+- No CI yet (each client chooses the platform, ADR-017 §8): run `build`, `typecheck`, `test`, `lint`, `lint:arch`, `check:licenses` and, when an API contract changed, `contracts:check` locally before committing.
 
 ## Documentation layout
 
@@ -59,7 +72,7 @@ The root `README.md` (Spanish, source of truth) and `README.en.md` (translation)
 | `docs/architecture/overview` | Target layered architecture, mapping flow, mobile layering, stack. |
 | `docs/architecture/coding-conventions` | Naming rules (min. 3 chars, no `a`/`x`/`var1`/`tmp`, descriptive callback params, generics as `T` + name), enforced in `eslint.config.js`. Follow them in all new code. |
 | `docs/architecture/reference-projects` | What to migrate from the user's previous projects (see below) and what not to. |
-| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–017 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
+| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–019 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
 
 Requirements say *what*; the *how* goes in ADRs or `architecture/`. Do not implement anything resting on a **Proposed** ADR or an open question in `functional-requirements` without asking the user first (none are open right now; check the file before starting).
 
@@ -93,7 +106,7 @@ A digital employee badge ("gafete") system:
 Layout (ADR-009): one pnpm workspace + Turborepo for backend, mobile and web; one package per layer (own `package.json`, `tsconfig` project references), organized by feature inside (`collaborator/`, `device-session/`, `badge/`, `admin-identity/`, `audit/`…).
 
 - `apps/public-api`, `apps/admin-api`: controllers + transport DTOs in `src/http/<feature>`; `apps/worker-audit`: RabbitMQ consumers in `src/consumers`. Each app's `src/composition/` (root module, port bindings, config, `main.ts`) is the **only** place that knows concrete adapters. `apps/mobile`, `apps/admin-web`, `apps/verify-web` import only `@gafete/contracts`.
-- Allowed dependencies: `@core/domain` → nothing (its reusable kernel lives in its own `src/sdk/`); `@core/application` → domain, `@nestjs/cqrs`; `@adapters/http-common` and `apps/*/src/http` → `@core/application` only (never domain: the application re-exports error types and validation limits such as `CollaboratorLimits`); `@adapters/persistence-common` → nothing (`PersistenceMapper<TDomain, TRecord>` contract + shared mapping helpers, for any store); `@adapters/persistence-typeorm-base` → domain, application, persistence-common, typeorm; `@adapters/persistence-typeorm-postgres` → base (only engine; another engine = sibling package); `@adapters/{token-store-redis,messaging-rabbitmq,audit-archive-s3,security}` → application (and domain for domain ports; `token-store-redis` also → persistence-common).
+- Allowed dependencies: `@core/domain` → nothing (its reusable kernel lives in its own `src/sdk/`); `@core/application` → domain, `@nestjs/cqrs`; `@adapters/runtime-common` → nothing (configuration, logging, standalone bootstrap; ADR-019); `@adapters/http-common` → `@core/application`, `runtime-common`; `apps/*/src/http` and `apps/worker-audit/src/consumers` → `@core/application` only (never domain: the application re-exports error types and validation limits such as `CollaboratorLimits`); `@adapters/persistence-common` → nothing (`PersistenceMapper<TDomain, TRecord>` contract + shared mapping helpers, for any store); `@adapters/persistence-typeorm-base` → domain, application, persistence-common, typeorm; `@adapters/persistence-typeorm-postgres` → base (only engine; another engine = sibling package); `@adapters/{token-store-redis,messaging-rabbitmq,audit-archive-s3,security}` → application (and domain for domain ports; `token-store-redis` also → persistence-common); adapters with connection settings (`persistence-typeorm-postgres`, `token-store-redis`, `messaging-rabbitmq`, `audit-archive-s3`) may also use `runtime-common`. No app imports another.
 - Ports: interfaces without `I` prefix + exported `Symbol` token (`CollaboratorRepository` / `COLLABORATOR_REPOSITORY`).
 - Transactions: `UnitOfWork` is an application port; the **handler** defines the boundary. Domain decides, never opens or commits. One aggregate per transaction; cross-aggregate atomicity only when security requires it (e.g. password regeneration + device-session revocation).
 

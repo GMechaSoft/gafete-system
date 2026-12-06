@@ -118,7 +118,7 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [006](docs/adr/ADR-006-domain-validation-sdk.es.md) | SDK de validación de dominio | Aceptado |
 | [007](docs/adr/ADR-007-explicit-mapping-and-factories.es.md) | Mapeadores explícitos y fábricas `create` / `reconstitute` | Aceptado |
 | [008](docs/adr/ADR-008-error-taxonomy-and-http-mapping.es.md) | Taxonomía de errores y traducción única a HTTP | Aceptado |
-| [009](docs/adr/ADR-009-backend-architecture.es.md) | Arquitectura del backend: monorepo pnpm, paquetes por capa, dos API en procesos separados | Aceptado |
+| [009](docs/adr/ADR-009-backend-architecture.es.md) | Arquitectura del backend: monorepo pnpm, paquetes por capa, dos API en procesos separados | Aceptado; modificado por 019 |
 | [010](docs/adr/ADR-010-identifiers-and-qr-tokens.es.md) | Identificadores UUIDv7 y códigos de verificación opacos | Aceptado |
 | [011](docs/adr/ADR-011-angular-admin-web.es.md) | Interfaz web administrativa en Angular | Aceptado |
 | [012](docs/adr/ADR-012-initial-access-provisioning-port.es.md) | Puerto de provisión del acceso inicial | Aceptado |
@@ -126,4 +126,6 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.es.md) | Código de servidor para el primer Administrador y la recuperación | Aceptado |
 | [015](docs/adr/ADR-015-admin-web-session.es.md) | Sesión de la interfaz web: cookie HttpOnly, sesión en servidor y «Mantener sesión activa» con tope | Aceptado |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.es.md) | Verificación desde el navegador: web ligera en React, integrable por iframe, y un único código configurable | Aceptado |
-| [017](docs/adr/ADR-017-workspace-tooling-baseline.es.md) | Base de herramientas del workspace: versiones, ESM, Vitest, ESLint, contratos, logging y entorno local | Aceptado |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.es.md) | Base de herramientas del workspace: versiones, ESM, Vitest, ESLint, contratos, logging y entorno local | Aceptado; modificado por 018 y 019 |
+| [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.es.md) | Hash de contraseñas con Argon2id de `node:crypto`, sobre la última versión estable de Node | Aceptado |
+| [019](docs/adr/ADR-019-process-configuration-runtime-common.es.md) | Configuración y arranque de procesos: paquete `runtime-common` y un esquema por adaptador | Aceptado |

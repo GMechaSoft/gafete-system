@@ -2,7 +2,7 @@
 
 > English translation of [ADR-009-backend-architecture.es.md](ADR-009-backend-architecture.es.md). The Spanish version is the source of truth.
 
-**Status:** Accepted · **Date:** 2026-12-04 · **Related:** RNF-ARC-01, RNF-ARC-02, RNF-ARC-05, RNF-MNT-01, RNF-SEG-04, RF-11, RF-12, ADR-003, ADR-004, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-017
+**Status:** Accepted; §3, §4 and §8 amended by [ADR-019](ADR-019-process-configuration-runtime-common.en.md) · **Date:** 2026-12-04 · **Related:** RNF-ARC-01, RNF-ARC-02, RNF-ARC-05, RNF-MNT-01, RNF-SEG-04, RF-11, RF-12, ADR-003, ADR-004, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-017
 
 ## Context
 
