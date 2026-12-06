@@ -17,6 +17,8 @@ const PERMISSIVE_LICENSES = new Set([
   'ISC',
   'MIT',
   'MIT-0',
+  // Python Software Foundation licenses (argparse 2 and 3): permissive, no copyleft.
+  'PSF-2.0',
   'Python-2.0',
   'Unlicense',
 ]);

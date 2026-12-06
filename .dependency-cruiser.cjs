@@ -9,19 +9,23 @@
 const ALLOWED_PACKAGE_DEPENDENCIES = {
   domain: [],
   application: ['domain'],
-  'http-common': ['application'],
+  'runtime-common': [],
+  'http-common': ['application', 'runtime-common'],
   'persistence-common': [],
   'persistence-typeorm-base': ['domain', 'application', 'persistence-common'],
-  'persistence-typeorm-postgres': ['persistence-typeorm-base'],
-  'token-store-redis': ['domain', 'application', 'persistence-common'],
-  'messaging-rabbitmq': ['application'],
-  'audit-archive-s3': ['application'],
+  // Adapters with connection settings validate them with runtime-common (ADR-019).
+  'persistence-typeorm-postgres': ['persistence-typeorm-base', 'runtime-common'],
+  'token-store-redis': ['domain', 'application', 'persistence-common', 'runtime-common'],
+  'messaging-rabbitmq': ['application', 'runtime-common'],
+  'audit-archive-s3': ['application', 'runtime-common'],
   security: ['domain', 'application'],
   contracts: [],
 };
 
-/** Feature folders shared by the layer packages and the HTTP layer of each API. */
+/** Feature folders shared by the layer packages, the APIs' HTTP layer and the consumers. */
 const FEATURES = '(collaborator|device-session|badge|admin-identity|audit)';
+/** Delivery layers of the apps: API controllers and broker consumers (ADR-009 §3). */
+const DELIVERY = 'apps/[^/]+/src/(?:http|consumers)';
 const FRONTENDS = '(mobile|admin-web|verify-web)';
 const TEST_FILES = '\\.spec\\.ts$';
 
@@ -67,7 +71,7 @@ module.exports = {
       comment:
         'Features talk through events or application ports, never through internals (ADR-009 §8).',
       severity: 'error',
-      from: { path: `^(packages/[^/]+/src|apps/[^/]+/src/http)/${FEATURES}/` },
+      from: { path: `^(packages/[^/]+/src|${DELIVERY})/${FEATURES}/` },
       to: { path: `^$1/${FEATURES}/`, pathNot: '^$1/$2/' },
     },
     {
@@ -79,11 +83,20 @@ module.exports = {
       to: { path: '^packages/', pathNot: '^packages/(application|http-common)/' },
     },
     {
-      name: 'apis-are-independent',
-      comment: 'The public and admin APIs never import each other (ADR-009 §2).',
+      name: 'consumers-see-application-only',
+      comment:
+        'apps/*/src/consumers imports @core/application only, like the HTTP layer (ADR-009).',
       severity: 'error',
-      from: { path: '^apps/(public-api|admin-api)/' },
-      to: { path: '^apps/(public-api|admin-api)/', pathNot: '^apps/$1/' },
+      from: { path: '^apps/[^/]+/src/consumers/' },
+      to: { path: '^packages/', pathNot: '^packages/application/' },
+    },
+    {
+      name: 'apps-are-independent',
+      comment:
+        'No app imports another: the APIs and the worker are separate processes (ADR-009 §2).',
+      severity: 'error',
+      from: { path: '^apps/([^/]+)/' },
+      to: { path: '^apps/', pathNot: '^apps/$1/' },
     },
     {
       name: 'frontends-see-contracts-only',

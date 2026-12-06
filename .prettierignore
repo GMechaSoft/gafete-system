@@ -20,3 +20,6 @@ pnpm-lock.yaml
 **/android/
 **/ios/
 **/*.generated.ts
+# OpenAPI documents and contract types (pnpm contracts:generate).
+apps/*/openapi.json
+packages/contracts/src/generated/
