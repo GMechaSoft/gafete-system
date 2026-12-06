@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.decorators.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "noEmit": true
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/application/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/runtime-common/tsconfig.build.json"
+    }
+  ]
+}
