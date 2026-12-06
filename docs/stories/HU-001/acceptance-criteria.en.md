@@ -127,7 +127,7 @@
 ### CA-17: Events audited in two tiers (RF-09)
 - **Given** a sign-in, a lock, a verification (successful or rejected), a collaborator onboarding or status change,
 - **when** it happens,
-- **then** an event with an `event_id` is published, and a lightweight record in PostgreSQL and a detailed one in the specialized store are written, both with the same `event_id`.
+- **then** an event with an `event_id` is published, and a lightweight record in PostgreSQL and a detailed one in the immutable object archive are written, both with the same `event_id`.
 
 ### CA-18: Audit does not block (RF-09, RNF-RND-01)
 - **Given** RabbitMQ or an audit consumer is unavailable,

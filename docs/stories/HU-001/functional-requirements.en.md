@@ -65,7 +65,7 @@ Related decision: [ADR-005](../../adr/ADR-005-progressive-extensibility.en.md).
 
 * Relevant auditable events (collaborator authentications/locks, QR scans/validations, collaborator onboarding, edits and status changes) must be sent asynchronously via **RabbitMQ** without blocking the main flow.
 * Events that happen only on the device (local authentications and badge locks) are sent by the app to the backend in the background, without the collaborator waiting; without connectivity, they are sent later. The backend receives them and queues them for recording.
-* A **lightweight audit** must be recorded in **PostgreSQL** for fast queries, and a **detailed audit** (including context/location when applicable) in specialized stores (such as **ClickHouse**, **Loki** or **S3**-like object storage) for greater traceability and resilience against tampering with the transactional database. Each event must carry a correlation identifier (`event_id`).
+* A **lightweight audit** must be recorded in **PostgreSQL** for fast queries, and a **detailed audit** (including context/location when applicable) in an **immutable** store (S3-compatible object storage) that cannot be altered or deleted from the transactional database. The lightweight record is read through a database-engine-agnostic port, which the admin web app's queries will use (out of this story's scope). Each event must carry a correlation identifier (`event_id`).
 
 Related decision: [ADR-004](../../adr/ADR-004-two-tier-async-audit.en.md).
 

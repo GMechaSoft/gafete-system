@@ -76,8 +76,8 @@ Gafete Digital relies on widely used industry technologies, which makes it easie
 | Admin portal | Angular | Manage staff and accounts. |
 | Server | Node.js, NestJS and TypeScript | Enforce security and business rules. |
 | Staff data | PostgreSQL | Store the official information. |
-| Temporary codes | Redis or Valkey | Validate quickly and make each code expire. |
-| Activity log | RabbitMQ and specialized storage | Record what happened without slowing operations. |
+| Temporary codes | Valkey (Redis-compatible) | Validate quickly and make each code expire. |
+| Activity log | RabbitMQ, PostgreSQL and immutable S3 object storage | Record what happened without slowing operations, so it cannot be altered afterwards. |
 | Secure access | Phone biometrics and passkeys | Protect the badge and the portal. |
 | Installation | Docker containers | Deploy consistently across environments. |
 
@@ -94,7 +94,7 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | Folder | Contents |
 | --- | --- |
 | [`stories/`](docs/stories/) | User stories. Each story is a `HU-NNN/` folder with its summary (`README`), functional and non-functional requirements. |
-| [`architecture/`](docs/architecture/) | Target system architecture and cross-cutting technical discussions (e.g. analysis of reference projects). |
+| [`architecture/`](docs/architecture/) | Target system architecture and cross-cutting technical discussions (e.g. analysis of reference projects and [coding conventions](docs/architecture/coding-conventions.en.md)). |
 | [`adr/`](docs/adr/) | Architecture Decision Records, one per file: `ADR-NNN-<slug>`. |
 | [`assets/`](docs/assets/) | Images used by the documentation and by this `README`. When an image contains text, its name carries the language suffix (`<name>.es.png`). |
 
@@ -126,3 +126,4 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.en.md) | Server code for the first Administrator and recovery | Accepted |
 | [015](docs/adr/ADR-015-admin-web-session.en.md) | Admin web session: HttpOnly cookie, server-side session and a capped "Keep me signed in" | Accepted |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.en.md) | Browser verification: lightweight React web app, embeddable via iframe, and a single configurable code | Accepted |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.en.md) | Workspace tooling baseline: versions, ESM, Vitest, ESLint, contracts, logging and local environment | Accepted |

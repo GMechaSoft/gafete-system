@@ -15,7 +15,39 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Greenfield: only documentation exists. There is no code, build tooling or test setup yet. When scaffolding, update this file with the real build/lint/test commands (including how to run a single test).
+Scaffolding phase a is in place (ADR-017): pnpm workspace + Turborepo, `@core/domain` (`ValidationSet` ported from finance-app, error hierarchy, `Clock`), `@core/application` (application errors, `UnitOfWork`, `AuditPublisher`), `@adapters/http-common`, `@adapters/persistence-common`, and the `public-api` / `admin-api` composition roots serving `/health`. Pending: `apps/worker-audit` and the remaining adapters, `@gafete/contracts`, and the mobile, admin-web and verify-web apps. No business use case is implemented yet.
+
+## Commands
+
+Node ≥ 24.11 (`.nvmrc`: 26), pnpm through Corepack (`packageManager`). Run from the repository root:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm install` | Install. pnpm's minimum-release-age policy stays on: never add `minimumReleaseAgeExclude` or `allowBuilds` entries without asking. |
+| `pnpm build` | `tsc -b` in every package, dependencies first (Turborepo). |
+| `pnpm typecheck` | Type-check sources and specs. |
+| `pnpm test` | Vitest in every package. |
+| `pnpm lint` | ESLint, type-aware, including the naming rules of `coding-conventions`. |
+| `pnpm lint:arch` | Build, then the dependency-cruiser layer rules (ADR-009 §8). |
+| `pnpm check:licenses` | Dependency license allow-list; reviewed exceptions live in `scripts/check-licenses.mjs`. |
+| `pnpm format` / `pnpm format:check` | Prettier. |
+| `docker compose up -d --wait` | Local PostgreSQL (port 5433), Valkey and RabbitMQ; needs `.env` copied from `.env.example`. |
+
+Single test file or test name:
+
+```sh
+pnpm --filter @core/domain exec vitest run src/sdk/validation/validation-set.spec.ts
+pnpm --filter @core/domain exec vitest run -t "between is inclusive"
+```
+
+Run an API: `pnpm build`, copy `apps/public-api/.env.example` to `apps/public-api/.env`, then `pnpm --filter @apps/public-api start`.
+
+Workspace mechanics:
+
+- Packages resolve each other through their built `dist/` (`exports` in `package.json`), so dependents need `pnpm build` first; Turborepo does it for `build`, `typecheck` and `test`.
+- ESM everywhere (`"type": "module"`, `nodenext`): relative imports carry the `.js` extension. Vitest's default transformer emits decorator metadata from the tsconfig; no SWC.
+- Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. A new package copies an existing one's `package.json`, `tsconfig.json` and `tsconfig.build.json`, and is added to `ALLOWED_PACKAGE_DEPENDENCIES` in `.dependency-cruiser.cjs`.
+- No CI yet (each client chooses the platform, ADR-017 §8): run `build`, `typecheck`, `test`, `lint`, `lint:arch` and `check:licenses` locally before committing.
 
 ## Documentation layout
 
@@ -25,8 +57,9 @@ The root `README.md` (Spanish, source of truth) and `README.en.md` (translation)
 | --- | --- |
 | `docs/stories/HU-001/` | The single current story. `README` (narrative, scope), `functional-requirements` (RF-01…13, recorded decisions, open questions), `acceptance-criteria` (CA-01…62; CA-42 and CA-50 withdrawn, never reuse IDs; Given/When/Then — map tests to them), `non-functional-requirements` (by category, with a traceability table to old IDs). `archive/` holds the original `HU-001.1`/`HU-001.2` files, superseded — do not edit or cite them. |
 | `docs/architecture/overview` | Target layered architecture, mapping flow, mobile layering, stack. |
+| `docs/architecture/coding-conventions` | Naming rules (min. 3 chars, no `a`/`x`/`var1`/`tmp`, descriptive callback params, generics as `T` + name), enforced in `eslint.config.js`. Follow them in all new code. |
 | `docs/architecture/reference-projects` | What to migrate from the user's previous projects (see below) and what not to. |
-| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–016 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
+| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–017 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
 
 Requirements say *what*; the *how* goes in ADRs or `architecture/`. Do not implement anything resting on a **Proposed** ADR or an open question in `functional-requirements` without asking the user first (none are open right now; check the file before starting).
 
@@ -60,7 +93,7 @@ A digital employee badge ("gafete") system:
 Layout (ADR-009): one pnpm workspace + Turborepo for backend, mobile and web; one package per layer (own `package.json`, `tsconfig` project references), organized by feature inside (`collaborator/`, `device-session/`, `badge/`, `admin-identity/`, `audit/`…).
 
 - `apps/public-api`, `apps/admin-api`: controllers + transport DTOs in `src/http/<feature>`; `apps/worker-audit`: RabbitMQ consumers in `src/consumers`. Each app's `src/composition/` (root module, port bindings, config, `main.ts`) is the **only** place that knows concrete adapters. `apps/mobile`, `apps/admin-web`, `apps/verify-web` import only `@gafete/contracts`.
-- Allowed dependencies: `@core/domain` → nothing (its reusable kernel lives in its own `src/sdk/`); `@core/application` → domain, `@nestjs/cqrs`; `@adapters/http-common` and `apps/*/src/http` → `@core/application` only (never domain: the application re-exports error types and validation limits such as `CollaboratorLimits`); `@adapters/persistence-common` → nothing (`PersistenceMapper<TDomain, TRecord>` contract + shared mapping helpers, for any store); `@adapters/persistence-typeorm-base` → domain, application, persistence-common, typeorm; `@adapters/persistence-typeorm-postgres` → base (only engine; another engine = sibling package); `@adapters/{token-store-redis,messaging-rabbitmq,audit-sinks,security}` → application (and domain for domain ports; `token-store-redis` also → persistence-common).
+- Allowed dependencies: `@core/domain` → nothing (its reusable kernel lives in its own `src/sdk/`); `@core/application` → domain, `@nestjs/cqrs`; `@adapters/http-common` and `apps/*/src/http` → `@core/application` only (never domain: the application re-exports error types and validation limits such as `CollaboratorLimits`); `@adapters/persistence-common` → nothing (`PersistenceMapper<TDomain, TRecord>` contract + shared mapping helpers, for any store); `@adapters/persistence-typeorm-base` → domain, application, persistence-common, typeorm; `@adapters/persistence-typeorm-postgres` → base (only engine; another engine = sibling package); `@adapters/{token-store-redis,messaging-rabbitmq,audit-archive-s3,security}` → application (and domain for domain ports; `token-store-redis` also → persistence-common).
 - Ports: interfaces without `I` prefix + exported `Symbol` token (`CollaboratorRepository` / `COLLABORATOR_REPOSITORY`).
 - Transactions: `UnitOfWork` is an application port; the **handler** defines the boundary. Domain decides, never opens or commits. One aggregate per transaction; cross-aggregate atomicity only when security requires it (e.g. password regeneration + device-session revocation).
 
@@ -70,9 +103,9 @@ Layout (ADR-009): one pnpm workspace + Turborepo for backend, mobile and web; on
 - `@core/application` — commands/queries/handlers using **`@nestjs/cqrs`** (`CommandBus`/`QueryBus`/`EventBus`), as vertical slices. Do not hand-roll a bus. Throws framework-free errors, never `@nestjs/common` HTTP exceptions (ADR-008).
 - `@adapters/*` — port adapters:
   - **PostgreSQL**: source of truth for master identity/employment status + lightweight audit. TypeORM migrations; no `synchronize`.
-  - **Redis/Valkey**: ephemeral QR tokens with TTL and atomic consumption (`GETDEL` / Lua). Never store rotating tokens in relational tables. Key by `HMAC-SHA256(pepper, code)`, never the raw code (ADR-010, ADR-016).
+  - **Valkey** (Redis protocol, `ioredis` client): ephemeral QR tokens with TTL and atomic consumption (`GETDEL` / Lua). Never store rotating tokens in relational tables. Key by `HMAC-SHA256(pepper, code)`, never the raw code (ADR-010, ADR-016).
   - **RabbitMQ**: audit only. Publish after commit with publisher confirms and a bounded in-memory background retry; never block or fail the business operation; count/log dropped events by `event_id`. No outbox for now.
-  - **Detailed audit sinks**: ClickHouse / Loki / S3-compatible object storage.
+  - **Immutable audit archive**: S3-compatible object storage with Object Lock (compliance-mode retention), through `@aws-sdk/client-s3` only, never a vendor SDK (MinIO Community is unmaintained). One JSON object per event, written with `If-None-Match: *` (ADR-004).
   - ORM entities live **only** in `persistence-typeorm-base`. Every store (TypeORM entity, Redis value) converts with one stateless `PersistenceMapper` (from `@adapters/persistence-common`) per aggregate and store, kept in that adapter's package (ADR-007). No inline mapping, no auto-mapping libraries.
 - `apps/*/src/http` — thin controllers delegating to buses; one DTO per use case validated with class-validator (`whitelist`, `forbidNonWhitelisted`, `transform`; reject empty/whitespace strings); explicit response DTOs (never serialize aggregates or ORM entities); a single global exception filter producing `problem+json` (`400` validation, `422` business rule, `404`, `409`, `401` unauthenticated, `403` forbidden, `429` rate limit with `Retry-After`; `500` only for unexpected errors, no stack traces). All badge-verification failures return one identical public response (ADR-008). Validate critical env vars at startup.
 
@@ -82,7 +115,7 @@ Identifiers (ADR-010): UUIDv7 for entities; verification codes come from a CSPRN
 
 ### Audit (two tiers, async)
 
-Auditable events (collaborator auth/lock, QR scans/validations, collaborator status changes) are published to RabbitMQ and must never block or slow the main flow. Consumers write a lightweight row to PostgreSQL and an enriched record (incl. optional location) to the detailed store. Every event carries an `event_id` for correlation.
+Auditable events (collaborator auth/lock, QR scans/validations, collaborator status changes) are published to RabbitMQ and must never block or slow the main flow. The worker writes a lightweight row through the engine-agnostic `AuditLogWriter` port (TypeORM base adapter; `AuditLogReader` is reserved for the admin web app's audit queries, out of HU-001) and an enriched record (incl. optional location) to the immutable S3 archive through `AuditArchive`. Both writes are idempotent by `event_id`; the message is acked only after both succeed, then dead-lettered after retries (ADR-004).
 
 Device-only events (local auth success/failure, badge locks) reach the audit through a batch ingestion endpoint in the public API (ADR-004): outside the core (application handler → `AuditPublisher`, no domain), closed list of event types, collaborator/session taken from the device credential never from the body, app-generated UUIDv7 `event_id` deduplicated by the worker, `202` after broker confirm / `503` so the app retries, bounded local queue on the phone that never blocks the UI.
 
@@ -105,12 +138,12 @@ Verification contracts should accept optional context fields and pluggable valid
 Source-available under a custom evaluation license (`LICENSE.md`, Spanish, binding; `LICENSE.en.md`, reference translation; update both together). Not open source: production or commercial use requires a contract with the owner.
 
 - Every `package.json` (root and packages) has `"private": true` and `"license": "SEE LICENSE IN LICENSE.md"`; never publish packages to a public registry.
-- Third-party dependencies keep their own licenses. Do not add copyleft or source-available dependencies (GPL, AGPL, LGPL in bundled code, SSPL, BUSL…) without asking: source code may be delivered to clients. Add a dependency-license check to CI when the workspace is scaffolded.
+- Third-party dependencies keep their own licenses. Do not add copyleft or source-available dependencies (GPL, AGPL, LGPL in bundled code, SSPL, BUSL…) without asking: source code may be delivered to clients. `pnpm check:licenses` enforces the allow-list (production dependencies: no exceptions).
 - External contributions are merged only after the contributor signs a rights-assignment agreement with the owner (LICENSE §7).
 - No per-file license headers; the root license covers the repository.
 
-## Quality & tooling (planned)
+## Quality & tooling
 
-Jest/Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; lint + typecheck; `dependency-cruiser` rules enforcing layer boundaries in CI (ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging.
+Vitest with fakes of ports for domain and CQRS handlers, plus integration and mobile flow tests; ESLint + typecheck; `dependency-cruiser` rules enforcing layer boundaries (`pnpm lint:arch`, ADR-009, on top of pnpm/project-reference isolation); injectable `Clock` port for every time-dependent rule; Docker for portability; structured logging with pino and a `correlationId` (ADR-017).
 
-Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/`, `CLAUDE.md`, the root READMEs and licenses: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier itself is installed as a root dev dependency when the workspace is scaffolded.
+Formatting (in place): `.editorconfig` (UTF-8, LF, final newline, 2 spaces), `.gitattributes` (`eol=lf`), `.prettierrc.json` (print width 100, single quotes, trailing commas, Angular parser for `apps/admin-web` templates). `.prettierignore` excludes `docs/`, `CLAUDE.md`, the root READMEs and licenses: they are hand-formatted, do not run Prettier on them. Keep the three files consistent; Prettier is a root dev dependency (`pnpm format`).

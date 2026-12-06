@@ -57,7 +57,7 @@ Los RNF de los documentos originales HU-001.1 y HU-001.2 se consolidaron por cat
 
 * El modelo de datos y de auditoría debe evitar el crecimiento exponencial por consultas o rotaciones periódicas automáticas, separando el estado efímero de los eventos auditables.
 * El estado efímero del QR debe expirar automáticamente en Redis, sin inflar tablas relacionales con cada rotación.
-* Los almacenes de auditoría deben soportar crecimiento sostenido (particionamiento/retención en PostgreSQL y modelos analíticos, de logs u objetos para la auditoría detallada).
+* Los almacenes de auditoría deben soportar crecimiento sostenido (particionamiento/retención en PostgreSQL y almacenamiento de objetos con retención inmutable para la auditoría detallada).
 
 ## Arquitectura (ARC)
 

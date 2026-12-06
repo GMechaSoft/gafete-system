@@ -23,7 +23,7 @@ Cada capa es un paquete propio de un monorepo pnpm + Turborepo, y cada ejecutabl
 
 ### Adaptadores (`@adapters/*`)
 
-* Implementa los puertos de dominio (adaptadores) para **PostgreSQL** (datos maestros y auditoría liviana), **Redis** (tokens QR efímeros con TTL y consumo atómico), **RabbitMQ** (publicación/consumo asíncrono de auditoría) y los destinos de **auditoría detallada** (ClickHouse, Loki, S3/objetos, etc.).
+* Implementa los puertos de dominio (adaptadores) para **PostgreSQL** (datos maestros y auditoría liviana), **Valkey**, compatible con Redis (tokens QR efímeros con TTL y consumo atómico), **RabbitMQ** (publicación/consumo asíncrono de auditoría) y el **archivo inmutable de auditoría** en almacenamiento compatible con S3 con Object Lock ([ADR-004](../adr/ADR-004-two-tier-async-audit.es.md)).
 * **Entidades de base de datos aisladas:** las entidades ORM viven exclusivamente en `persistence-typeorm-base` (con especializaciones por motor en `persistence-typeorm-postgres`). Su construcción, rehidratación (`toDomain` / `toPersistence`) o índices nunca condicionan la lógica de negocio ni las invariantes del dominio, y las reglas de dominio nunca alteran la estructura o rehidratación de las entidades de BD.
 
 ### Capa de Presentación / API (`apps/*/src/http`)
@@ -70,11 +70,11 @@ Cada frontera realiza mapeo explícito; ninguna capa superior expone entidades O
 | **Backend API** | **Node.js + TypeScript + NestJS** | Arquitectura modular hexagonal + CQRS con paquete oficial (`@nestjs/cqrs`). |
 | **CQRS** | **Paquete existente (`@nestjs/cqrs`)** | `CommandBus`, `QueryBus` y `EventBus` sin implementación manual del bus. |
 | **BD relacional (fuente de verdad + auditoría liviana)** | **PostgreSQL** | Datos maestros de identidad/estado y resumen liviano de eventos auditables. |
-| **Almacén efímero (QR con TTL)** | **Redis** (o Valkey) | Códigos de verificación temporales, guardados con HMAC y con `TTL` (ej. 125 s), y consumo atómico (`GETDEL` / Lua). |
+| **Almacén efímero (QR con TTL)** | **Valkey** (protocolo Redis, [ADR-017](../adr/ADR-017-workspace-tooling-baseline.es.md)) | Códigos de verificación temporales, guardados con HMAC y con `TTL` (ej. 125 s), y consumo atómico (`GETDEL` / Lua). |
 | **Mensajería asíncrona** | **RabbitMQ** | Desacoplar el envío y procesamiento de auditoría en dos pistas sin bloquear el core. |
-| **Auditoría detallada** | **ClickHouse / Loki / S3 (objetos)** | Almacenamiento de eventos enriquecidos, ubicación opcional y trazabilidad adicional. |
+| **Auditoría detallada e inmutable** | **Almacenamiento de objetos compatible con S3, con Object Lock** (`@aws-sdk/client-s3`) | Eventos enriquecidos, ubicación opcional y registro que no se puede alterar ni borrar durante la retención ([ADR-004](../adr/ADR-004-two-tier-async-audit.es.md)). |
 | **App móvil unificada** | **React Native + Expo + Expo Router**; entregable mínimo solo Android y limitado a los módulos de **Expo Go** ([ADR-001](../adr/ADR-001-mobile-app.es.md)) | Una sola app con selector de rol (Cliente/Colaborador) y módulos nativos de cámara + biometría fuerte. Módulo nativo propio para la complejidad de la credencial en Android: iteración posterior ([ADR-002](../adr/ADR-002-collaborator-authentication-and-device-session.es.md)). |
 | **Interfaz web administrativa** | **Angular 21 o superior** (última estable), Vitest, nginx | Alta, edición y cambio de estado de colaboradores para Recursos Humanos y Administrador. Llaves de acceso con WebAuthn (`@simplewebauthn`). |
 | **Web de verificación** | **React + Vite**, nginx | Verificación pública desde el navegador (escaneo o código digitable), integrable por iframe en la web de cada empresa ([ADR-016](../adr/ADR-016-web-verification-and-manual-code.es.md)). |
 | **Monorepo** | **pnpm workspaces + Turborepo** | Un paquete por capa y un *composition root* por ejecutable; backend, móvil y web en un mismo workspace ([ADR-009](../adr/ADR-009-backend-architecture.es.md)). |
-| **Calidad, pruebas y contenedores** | **Jest / Vitest, lint/typecheck, Docker** | Pruebas unitarias con puertos simulados, validación estática y despliegue contenedorizado. |
+| **Calidad, pruebas y contenedores** | **Vitest, ESLint, dependency-cruiser, Docker / Docker Compose** | Pruebas unitarias con puertos simulados, validación estática, entorno local con Compose y despliegue contenedorizado ([ADR-017](../adr/ADR-017-workspace-tooling-baseline.es.md)). |

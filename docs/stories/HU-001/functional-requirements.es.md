@@ -65,7 +65,7 @@ Decisión relacionada: [ADR-005](../../adr/ADR-005-progressive-extensibility.es.
 
 * Los eventos auditables relevantes (autenticaciones/bloqueos del colaborador, escaneos/validaciones de QR, altas, ediciones y cambios de estado del colaborador) deben enviarse de forma asíncrona vía **RabbitMQ** sin bloquear el flujo principal.
 * Los eventos que solo ocurren en el dispositivo (autenticaciones locales y bloqueos del gafete) los envía la app al backend en segundo plano, sin que el colaborador espere; si no hay conexión, los envía después. El backend los recibe y los encola para su registro.
-* Se debe registrar una **auditoría liviana** en **PostgreSQL** para consultas rápidas y una **auditoría detallada** (incluyendo contexto/ubicación cuando aplique) en almacenes especializados (como **ClickHouse**, **Loki** o almacenamiento de objetos tipo **S3**) para mayor trazabilidad y resiliencia frente a alteraciones en la base transaccional. Cada evento debe contar con un identificador de correlación (`event_id`).
+* Se debe registrar una **auditoría liviana** en **PostgreSQL** para consultas rápidas y una **auditoría detallada** (incluyendo contexto/ubicación cuando aplique) en un almacén **inmutable** (almacenamiento de objetos compatible con **S3**), que no se pueda alterar ni borrar desde la base transaccional. La lectura del registro liviano se hace a través de un puerto independiente del motor de base de datos, que usarán las consultas de la interfaz administrativa (fuera del alcance de esta historia). Cada evento debe contar con un identificador de correlación (`event_id`).
 
 Decisión relacionada: [ADR-004](../../adr/ADR-004-two-tier-async-audit.es.md).
 

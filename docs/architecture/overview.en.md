@@ -23,7 +23,7 @@ Each layer is its own package in a pnpm + Turborepo monorepo, and each executabl
 
 ### Adapters (`@adapters/*`)
 
-* Implements the domain ports (adapters) for **PostgreSQL** (master data and lightweight audit), **Redis** (ephemeral QR tokens with TTL and atomic consumption), **RabbitMQ** (asynchronous audit publishing/consumption) and the **detailed audit** destinations (ClickHouse, Loki, S3/object storage, etc.).
+* Implements the domain ports (adapters) for **PostgreSQL** (master data and lightweight audit), **Valkey**, Redis-compatible (ephemeral QR tokens with TTL and atomic consumption), **RabbitMQ** (asynchronous audit publishing/consumption) and the **immutable audit archive** in S3-compatible storage with Object Lock ([ADR-004](../adr/ADR-004-two-tier-async-audit.en.md)).
 * **Isolated database entities:** ORM entities live exclusively in `persistence-typeorm-base` (with engine-specific specializations in `persistence-typeorm-postgres`). Their construction, rehydration (`toDomain` / `toPersistence`) or indexes never shape business logic or domain invariants, and domain rules never alter the structure or rehydration of DB entities.
 
 ### Presentation / API layer (`apps/*/src/http`)
@@ -70,11 +70,11 @@ Each boundary performs explicit mapping; no upper layer exposes ORM entities and
 | **Backend API** | **Node.js + TypeScript + NestJS** | Modular hexagonal architecture + CQRS with the official package (`@nestjs/cqrs`). |
 | **CQRS** | **Existing package (`@nestjs/cqrs`)** | `CommandBus`, `QueryBus` and `EventBus` without a hand-written bus. |
 | **Relational DB (source of truth + lightweight audit)** | **PostgreSQL** | Identity/status master data and lightweight summary of auditable events. |
-| **Ephemeral store (QR with TTL)** | **Redis** (or Valkey) | Temporary verification codes, stored with HMAC and a `TTL` (e.g. 125 s), and atomic consumption (`GETDEL` / Lua). |
+| **Ephemeral store (QR with TTL)** | **Valkey** (Redis protocol, [ADR-017](../adr/ADR-017-workspace-tooling-baseline.en.md)) | Temporary verification codes, stored with HMAC and a `TTL` (e.g. 125 s), and atomic consumption (`GETDEL` / Lua). |
 | **Asynchronous messaging** | **RabbitMQ** | Decouple dispatch and processing of audit into two tracks without blocking the core. |
-| **Detailed audit** | **ClickHouse / Loki / S3 (objects)** | Storage of enriched events, optional location and additional traceability. |
+| **Detailed, immutable audit** | **S3-compatible object storage with Object Lock** (`@aws-sdk/client-s3`) | Enriched events, optional location and a record that cannot be altered or deleted during retention ([ADR-004](../adr/ADR-004-two-tier-async-audit.en.md)). |
 | **Unified mobile app** | **React Native + Expo + Expo Router**; minimum deliverable Android only and limited to **Expo Go** modules ([ADR-001](../adr/ADR-001-mobile-app.en.md)) | A single app with role selector (Client/Collaborator) and native camera + strong biometrics modules. Custom native module for credential complexity on Android: later iteration ([ADR-002](../adr/ADR-002-collaborator-authentication-and-device-session.en.md)). |
 | **Admin web interface** | **Angular 21 or later** (latest stable), Vitest, nginx | Onboarding, editing and status changes of collaborators for Human Resources and Administrator. Passkeys with WebAuthn (`@simplewebauthn`). |
 | **Verification web app** | **React + Vite**, nginx | Public browser verification (scan or typeable code), embeddable via iframe in each company's website ([ADR-016](../adr/ADR-016-web-verification-and-manual-code.en.md)). |
 | **Monorepo** | **pnpm workspaces + Turborepo** | One package per layer and one composition root per executable; backend, mobile and web in a single workspace ([ADR-009](../adr/ADR-009-backend-architecture.en.md)). |
-| **Quality, testing and containers** | **Jest / Vitest, lint/typecheck, Docker** | Unit tests with mocked ports, static validation and containerized deployment. |
+| **Quality, testing and containers** | **Vitest, ESLint, dependency-cruiser, Docker / Docker Compose** | Unit tests with mocked ports, static validation, a local environment with Compose and containerized deployment ([ADR-017](../adr/ADR-017-workspace-tooling-baseline.en.md)). |

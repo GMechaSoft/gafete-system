@@ -2,7 +2,7 @@
 
 > English translation of [ADR-009-backend-architecture.es.md](ADR-009-backend-architecture.es.md). The Spanish version is the source of truth.
 
-**Status:** Accepted · **Date:** 2026-12-04 · **Related:** RNF-ARC-01, RNF-ARC-02, RNF-ARC-05, RNF-MNT-01, RNF-SEG-04, RF-11, RF-12, ADR-003, ADR-004, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011
+**Status:** Accepted · **Date:** 2026-12-04 · **Related:** RNF-ARC-01, RNF-ARC-02, RNF-ARC-05, RNF-MNT-01, RNF-SEG-04, RF-11, RF-12, ADR-003, ADR-004, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-017
 
 ## Context
 
@@ -49,14 +49,14 @@ Inside each layer package, code is organized by feature (`collaborator/`, `devic
 | Package | Contents | Depends on |
 | --- | --- | --- |
 | `@core/domain` | Aggregates, value objects, events and domain ports (repositories, `BadgeTokenStore`, `Clock`…). `src/sdk/` holds the code that knows nothing about the business and can be carried to another project: `ValidationSet`, `DomainError`, `DomainValidationError` and base types. | **Nothing** |
-| `@core/application` | Commands, queries and handlers (`@nestjs/cqrs`; the handler **is** the use case). Also application DTOs, read ports with their models, cross-cutting ports (`UnitOfWork`, `AuditPublisher`…) and, in `src/sdk/`, application errors. | `@core/domain`, `@nestjs/cqrs` |
+| `@core/application` | Commands, queries and handlers (`@nestjs/cqrs`; the handler **is** the use case). Also application DTOs, read ports with their models, cross-cutting ports (`UnitOfWork`, `AuditPublisher`, `AuditLogWriter`, `AuditLogReader`, `AuditArchive`…) and, in `src/sdk/`, application errors. | `@core/domain`, `@nestjs/cqrs` |
 | `@adapters/http-common` | Global `problem+json` filter, guards, pipes and configuration validation, shared by both APIs. | `@core/application` |
 | `@adapters/persistence-common` | `PersistenceMapper` contract and mapping helpers shared by every store ([ADR-007](ADR-007-explicit-mapping-and-factories.en.md)). | Nothing |
-| `@adapters/persistence-typeorm-base` | TypeORM entities, domain ↔ ORM mappers, generic repositories and the `UnitOfWork` implementation. Uses portable column types and no driver. | `@core/domain`, `@core/application`, `persistence-common`, `typeorm` |
+| `@adapters/persistence-typeorm-base` | TypeORM entities, domain ↔ ORM mappers, generic repositories, and the implementations of `UnitOfWork` and of the lightweight audit log (`AuditLogWriter`, `AuditLogReader`, [ADR-004](ADR-004-two-tier-async-audit.en.md)). Uses portable column types and no driver. | `@core/domain`, `@core/application`, `persistence-common`, `typeorm` |
 | `@adapters/persistence-typeorm-postgres` | `data-source`, `pg` driver, migrations and PostgreSQL-specific specializations. | `persistence-typeorm-base` |
-| `@adapters/token-store-redis` | `BadgeTokenStore` ([ADR-010](ADR-010-identifiers-and-qr-tokens.en.md)) and issuance rate limiting. | `@core/domain`, `@core/application`, `persistence-common` |
+| `@adapters/token-store-redis` | `BadgeTokenStore` ([ADR-010](ADR-010-identifiers-and-qr-tokens.en.md)) and issuance rate limiting, over the Redis protocol (Valkey server, [ADR-017](ADR-017-workspace-tooling-baseline.en.md)). | `@core/domain`, `@core/application`, `persistence-common` |
 | `@adapters/messaging-rabbitmq` | Publisher and consumer (`amqplib`). | `@core/application` |
-| `@adapters/audit-sinks` | Detailed audit sinks: ClickHouse, Loki, S3. | `@core/application` |
+| `@adapters/audit-archive-s3` | `AuditArchive`: immutable audit archive in S3-compatible storage with Object Lock (`@aws-sdk/client-s3`, [ADR-004](ADR-004-two-tier-async-audit.en.md)). | `@core/application` |
 | `@adapters/security` | Password hashing, CSPRNG and WebAuthn. | `@core/domain`, `@core/application` |
 | `@gafete/contracts` | Types generated from the public and admin OpenAPI contracts. | Nothing |
 
@@ -103,7 +103,7 @@ Rationale: Evans (*Domain-Driven Design*), Vernon (*Implementing DDD*: the appli
 ### 8. Enforcement
 
 1. **Physical:** strict pnpm and project references. A package does not compile if it imports something it does not declare.
-2. **Static, in CI (`pnpm lint:arch`):** `dependency-cruiser` checks that:
+2. **Static (`pnpm lint:arch`, run locally; continuous integration will call it once it exists, [ADR-017](ADR-017-workspace-tooling-baseline.en.md)):** `dependency-cruiser` checks that:
    - no feature imports another feature's internals (they communicate through events or application ports);
    - `sdk/` imports no business code;
    - `apps/*/src/http` imports neither `@core/domain` nor `@adapters/*` (except `http-common`);

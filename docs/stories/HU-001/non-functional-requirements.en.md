@@ -57,7 +57,7 @@ The NFRs from the original HU-001.1 and HU-001.2 documents were consolidated by 
 
 * The data and audit model must avoid exponential growth caused by queries or automatic periodic rotations, separating ephemeral state from auditable events.
 * Ephemeral QR state must expire automatically in Redis, without inflating relational tables with every rotation.
-* Audit stores must support sustained growth (partitioning/retention in PostgreSQL and analytical, log or object models for the detailed audit).
+* Audit stores must support sustained growth (partitioning/retention in PostgreSQL and object storage with immutable retention for the detailed audit).
 
 ## Architecture (ARC)
 

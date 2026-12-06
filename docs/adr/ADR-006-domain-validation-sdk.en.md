@@ -13,9 +13,11 @@
 ## Decision
 
 1. Create a dependency-free TypeScript `ValidationSet` in `packages/domain/src/sdk/validation/` ([ADR-009](ADR-009-backend-architecture.en.md)):
-   - Chainable fluent rules (`notBlank`, `lengthBetween`, `between`, `oneOf`, `matches`, `ifChanged`, `check`).
+   - The full rule catalogue of finance-app, already proven there, is ported with its tests: presence (`notNull`, `notEmpty`, `notBlank`), ranges with inclusive bounds where the name says so (`greaterThan`, `greaterOrEqualTo`, `lessThan`, `lessOrEqualTo`, `between`, `lengthBetween`), sets (`oneOf`, which replaces the enum checks), custom conditions (`check`, `addError`) and composition (`ifChanged`). `matches`, which finance-app did not have, is added. The mapping table lives in the class documentation.
+   - TypeScript-specific differences: non-presence rules skip `null`/`undefined` (a missing field reports a single error); `NaN` and invalid dates fail the range rules; length is counted in Unicode code points; `ifChanged` compares dates by instant. `AddIsNotDefaultValidation` has no equivalent, because TypeScript has no `default(T)`.
+   - The set-level message becomes an operation error **code** (e.g. `COLLABORATOR_INVALID_FOR_CREATE`).
    - Each error is `{ field, code, params }`; messages are **not** formatted in the domain. The error filter (ADR-008) translates them.
-   - `throwIfInvalid()` throws `DomainValidationError` carrying every accumulated error.
+   - `throwIfInvalid()` throws `DomainValidationError` with that code and every accumulated error.
 2. Limits are constants exported by the domain (e.g. `CollaboratorLimits.NAME_MAX_LENGTH`). `@core/application` re-exports them and the transport DTOs in `apps/*/src/http` import them from there in their class-validator decorators ([ADR-009](ADR-009-backend-architecture.en.md) §5): a single source.
 3. Two-level validation, as in finance-app: class-validator at the edge (shape, types, lengths; `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, `transform`) and `ValidationSet` in the domain (invariants and rules only the domain knows).
 4. Instead of *RuleSets*, one DTO per use case, derived with `PickType` / `PartialType` when they share fields.

@@ -10,7 +10,7 @@ QR codes have a very short life (seconds) and require fast, atomic validation/co
 
 ## Decision
 
-Use **Redis** to store temporary codes with `TTL` and atomic consumption, and **PostgreSQL** as the source of truth for identity master data and employment status.
+Use a **Redis**-protocol store (in the implementation, **Valkey**, [ADR-017](ADR-017-workspace-tooling-baseline.en.md)) to store temporary codes with `TTL` and atomic consumption, and **PostgreSQL** as the source of truth for identity master data and employment status.
 
 ## Consequences
 

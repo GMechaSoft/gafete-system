@@ -127,7 +127,7 @@ Formato *Dado / Cuando / Entonces*. Los tiempos (rotación 120 s, caducidad 125 
 ### CA-17: Eventos auditados en dos niveles (RF-09)
 - **Dado** un inicio de sesión, un bloqueo, una verificación (exitosa o rechazada), un alta o un cambio de estado de colaborador,
 - **cuando** ocurre,
-- **entonces** se publica un evento con `event_id` y queda un registro liviano en PostgreSQL y uno detallado en el almacén especializado, ambos con el mismo `event_id`.
+- **entonces** se publica un evento con `event_id` y queda un registro liviano en PostgreSQL y uno detallado en el archivo inmutable de objetos, ambos con el mismo `event_id`.
 
 ### CA-18: La auditoría no bloquea (RF-09, RNF-RND-01)
 - **Dado** que RabbitMQ o un consumidor de auditoría no está disponible,

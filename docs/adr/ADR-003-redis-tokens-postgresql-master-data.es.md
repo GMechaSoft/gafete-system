@@ -10,7 +10,7 @@ Los códigos QR tienen una vida muy corta (segundos) y requieren validación/con
 
 ## Decisión
 
-Utilizar **Redis** para almacenar los códigos temporales con `TTL` y consumo atómico, y **PostgreSQL** como fuente de verdad para los datos maestros de identidad y estado laboral.
+Utilizar un almacén con el protocolo **Redis** (en la implementación, **Valkey**, [ADR-017](ADR-017-workspace-tooling-baseline.es.md)) para almacenar los códigos temporales con `TTL` y consumo atómico, y **PostgreSQL** como fuente de verdad para los datos maestros de identidad y estado laboral.
 
 ## Consecuencias
 

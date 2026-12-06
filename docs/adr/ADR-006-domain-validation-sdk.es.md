@@ -13,9 +13,11 @@
 ## Decisión
 
 1. Crear en `packages/domain/src/sdk/validation/` ([ADR-009](ADR-009-backend-architecture.es.md)) un `ValidationSet` en TypeScript sin dependencias:
-   - Reglas fluidas encadenables (`notBlank`, `lengthBetween`, `between`, `oneOf`, `matches`, `ifChanged`, `check`).
+   - Se porta el catálogo completo de reglas de finance-app, ya probado allí, con sus pruebas: presencia (`notNull`, `notEmpty`, `notBlank`), rangos con extremos incluidos donde el nombre lo indica (`greaterThan`, `greaterOrEqualTo`, `lessThan`, `lessOrEqualTo`, `between`, `lengthBetween`), conjuntos (`oneOf`, que sustituye las comprobaciones de enumeraciones), condición propia (`check`, `addError`) y composición (`ifChanged`). Se añade `matches`, que finance-app no tenía. La tabla de equivalencias está en la documentación de la clase.
+   - Diferencias propias de TypeScript: las reglas que no son de presencia ignoran `null`/`undefined` (un campo ausente da un solo error); `NaN` y las fechas inválidas no superan las reglas de rango; la longitud se cuenta en puntos de código Unicode; `ifChanged` compara las fechas por instante. `AddIsNotDefaultValidation` no tiene equivalente, porque TypeScript no tiene `default(T)`.
+   - El mensaje general del conjunto pasa a ser un **código** de error de la operación (p. ej. `COLLABORATOR_INVALID_FOR_CREATE`).
    - Cada error es `{ field, code, params }`; **no** se formatean mensajes en el dominio. El filtro de errores (ADR-008) los traduce.
-   - `throwIfInvalid()` lanza `DomainValidationError` con todos los errores acumulados.
+   - `throwIfInvalid()` lanza `DomainValidationError`, con ese código y todos los errores acumulados.
 2. Los límites son constantes exportadas por el dominio (p. ej. `CollaboratorLimits.NAME_MAX_LENGTH`). `@core/application` las reexporta y los DTO de transporte de `apps/*/src/http` las importan desde allí en sus decoradores de class-validator ([ADR-009](ADR-009-backend-architecture.es.md) §5): una sola fuente.
 3. Validación en dos niveles, como en finance-app: class-validator en el borde (forma, tipos, longitudes; `ValidationPipe` con `whitelist`, `forbidNonWhitelisted`, `transform`) y `ValidationSet` en el dominio (invariantes y reglas que solo el dominio conoce).
 4. En vez de *RuleSets*, un DTO por caso de uso, derivado con `PickType` / `PartialType` cuando comparten campos.

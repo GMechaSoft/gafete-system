@@ -76,8 +76,8 @@ Gafete Digital se apoya en tecnologías ampliamente usadas en la industria, lo q
 | Portal de administración | Angular | Gestión del personal y las cuentas. |
 | Servidor | Node.js, NestJS y TypeScript | Aplicar las reglas de seguridad y negocio. |
 | Datos del personal | PostgreSQL | Guardar la información oficial. |
-| Códigos temporales | Redis o Valkey | Validar rápido y hacer que cada código caduque. |
-| Registro de actividad | RabbitMQ y almacenamiento especializado | Registrar lo ocurrido sin demorar la operación. |
+| Códigos temporales | Valkey (compatible con Redis) | Validar rápido y hacer que cada código caduque. |
+| Registro de actividad | RabbitMQ, PostgreSQL y almacenamiento de objetos S3 inmutable | Registrar lo ocurrido sin demorar la operación y sin que se pueda alterar después. |
 | Acceso seguro | Biometría del teléfono y llaves de acceso (*passkeys*) | Proteger el gafete y el portal. |
 | Instalación | Contenedores Docker | Desplegar de forma consistente en distintos entornos. |
 
@@ -94,7 +94,7 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | Carpeta | Contenido |
 | --- | --- |
 | [`stories/`](docs/stories/) | Historias de usuario. Cada historia es una carpeta `HU-NNN/` con su resumen (`README`), requerimientos funcionales y no funcionales. |
-| [`architecture/`](docs/architecture/) | Arquitectura objetivo del sistema y discusiones técnicas transversales (p. ej. análisis de proyectos de referencia). |
+| [`architecture/`](docs/architecture/) | Arquitectura objetivo del sistema y discusiones técnicas transversales (p. ej. análisis de proyectos de referencia y [convenciones de código](docs/architecture/coding-conventions.es.md)). |
 | [`adr/`](docs/adr/) | Architecture Decision Records, uno por archivo: `ADR-NNN-<slug>`. |
 | [`assets/`](docs/assets/) | Imágenes usadas por la documentación y por este `README`. Si una imagen contiene texto, su nombre lleva el sufijo de idioma (`<nombre>.es.png`). |
 
@@ -126,3 +126,4 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.es.md) | Código de servidor para el primer Administrador y la recuperación | Aceptado |
 | [015](docs/adr/ADR-015-admin-web-session.es.md) | Sesión de la interfaz web: cookie HttpOnly, sesión en servidor y «Mantener sesión activa» con tope | Aceptado |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.es.md) | Verificación desde el navegador: web ligera en React, integrable por iframe, y un único código configurable | Aceptado |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.es.md) | Base de herramientas del workspace: versiones, ESM, Vitest, ESLint, contratos, logging y entorno local | Aceptado |
