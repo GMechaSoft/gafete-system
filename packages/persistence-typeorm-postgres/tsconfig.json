@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.decorators.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "noEmit": true
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../persistence-typeorm-base/tsconfig.build.json"
+    },
+    {
+      "path": "../runtime-common/tsconfig.build.json"
+    }
+  ]
+}
