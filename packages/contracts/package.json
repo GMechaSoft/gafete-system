@@ -1,0 +1,30 @@
+{
+  "name": "@gafete/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "Types generated from the public and admin OpenAPI documents; the only workspace package the mobile and web apps import (ADR-009, ADR-017 \u00a75).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "generate": "openapi-typescript ../../apps/public-api/openapi.json --output src/generated/public-api.ts && openapi-typescript ../../apps/admin-api/openapi.json --output src/generated/admin-api.ts",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "openapi-typescript": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
