@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { AppModule } from './app.module.js';
 
 describe('admin API composition', () => {
   let app: INestApplication;
@@ -13,8 +14,7 @@ describe('admin API composition', () => {
   beforeAll(async () => {
     vi.stubEnv('PORT', '3001');
     vi.stubEnv('LOG_LEVEL', 'silent');
-    // Imported after stubbing: the configuration is validated when the module loads.
-    const { AppModule } = await import('./app.module.js');
+    // The configuration is validated when the module graph is instantiated (compile()).
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ bufferLogs: true });
     configureHttpApplication(app, { corsAllowedOrigins: [] });

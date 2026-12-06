@@ -1,27 +1,16 @@
+import { RuntimeConfig } from '@adapters/runtime-common';
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, IsUrl, Max, Min } from 'class-validator';
-
-export const RUNTIME_ENVIRONMENTS = ['development', 'test', 'production'] as const;
-export type RuntimeEnvironment = (typeof RUNTIME_ENVIRONMENTS)[number];
-
-export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
+import { IsInt, IsUrl, Max, Min } from 'class-validator';
 
 /**
- * Environment variables every HTTP process needs. Each API extends it with its own.
- * Defaults apply only when the variable is absent.
+ * Environment variables every HTTP process needs, on top of `RuntimeConfig`. Each API
+ * extends it with its own. Defaults apply only when the variable is absent.
  */
-export class HttpAppConfig {
-  @IsIn(RUNTIME_ENVIRONMENTS)
-  NODE_ENV: RuntimeEnvironment = 'development';
-
+export class HttpAppConfig extends RuntimeConfig {
   @IsInt()
   @Min(1)
   @Max(65_535)
   PORT!: number;
-
-  @IsIn(LOG_LEVELS)
-  LOG_LEVEL: LogLevel = 'info';
 
   /**
    * Comma-separated browser origins allowed by CORS. Empty disables CORS: native apps

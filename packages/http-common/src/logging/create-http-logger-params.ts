@@ -1,49 +1,32 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createRequire } from 'node:module';
+import { createLoggerOptions, type LoggerSettings } from '@adapters/runtime-common';
 import type { Params } from 'nestjs-pino';
-import type { LogLevel } from '../config/http-app-config.js';
 
 export const CORRELATION_ID_HEADER = 'x-request-id';
 
 /**
- * Paths never written to logs (ADR-017): credentials, cookies, CSRF tokens, verification
- * codes and secrets, wherever they appear in a logged object.
+ * HTTP-specific paths never written to logs (ADR-017 §6): credentials, cookies and CSRF
+ * tokens. Passwords, codes and secrets in any object are redacted by `runtime-common`.
  */
-export const REDACTED_LOG_PATHS: readonly string[] = [
+export const HTTP_REDACTED_LOG_PATHS: readonly string[] = [
   'req.headers.authorization',
   'req.headers.cookie',
   'req.headers["x-xsrf-token"]',
   'res.headers["set-cookie"]',
-  '*.password',
-  '*.newPassword',
-  '*.currentPassword',
-  '*.code',
-  '*.secret',
-  '*.token',
 ];
 
 const SAFE_INCOMING_ID = /^[A-Za-z0-9-]{8,64}$/;
 const UNLOGGED_PATHS = new Set(['/health']);
 
-export interface HttpLoggerOptions {
-  readonly level: LogLevel;
-  /** Human-readable output for local development; JSON otherwise. */
-  readonly pretty: boolean;
-}
-
 /** `nestjs-pino` parameters shared by both APIs: structured logs with a correlation id. */
-export function createHttpLoggerParams({ level, pretty }: HttpLoggerOptions): Params {
+export function createHttpLoggerParams(settings: LoggerSettings): Params {
   return {
     pinoHttp: {
-      level,
-      redact: { paths: [...REDACTED_LOG_PATHS], censor: '[REDACTED]' },
+      ...createLoggerOptions(settings, HTTP_REDACTED_LOG_PATHS),
       genReqId: assignCorrelationId,
       customProps: (request) => ({ correlationId: request.id }),
       autoLogging: { ignore: (request) => UNLOGGED_PATHS.has(pathOf(request)) },
-      ...(pretty
-        ? { transport: { target: createRequire(import.meta.url).resolve('pino-pretty') } }
-        : {}),
     },
   };
 }

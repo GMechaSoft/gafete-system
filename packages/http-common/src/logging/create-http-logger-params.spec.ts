@@ -42,9 +42,9 @@ describe('assignCorrelationId', () => {
 });
 
 describe('createHttpLoggerParams', () => {
-  it('redacts credentials, cookies and secrets', () => {
+  it('redacts credentials and cookies on top of the shared secret paths', () => {
     const params = createHttpLoggerParams({ level: 'info', pretty: false });
-    const pinoHttp = params.pinoHttp as { redact: { paths: string[] }; transport?: unknown };
+    const pinoHttp = params.pinoHttp as { redact: { paths: string[] }; genReqId: unknown };
 
     expect(pinoHttp.redact.paths).toEqual(
       expect.arrayContaining([
@@ -54,14 +54,6 @@ describe('createHttpLoggerParams', () => {
         '*.code',
       ]),
     );
-    expect(pinoHttp.transport).toBeUndefined();
-  });
-
-  it('uses pino-pretty only when asked', () => {
-    const params = createHttpLoggerParams({ level: 'debug', pretty: true });
-
-    expect((params.pinoHttp as { transport: { target: string } }).transport.target).toContain(
-      'pino-pretty',
-    );
+    expect(pinoHttp.genReqId).toBe(assignCorrelationId);
   });
 });

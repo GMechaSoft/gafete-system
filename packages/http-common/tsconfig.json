@@ -5,5 +5,12 @@
     "noEmit": true
   },
   "include": ["src"],
-  "references": [{ "path": "../application/tsconfig.build.json" }]
+  "references": [
+    {
+      "path": "../application/tsconfig.build.json"
+    },
+    {
+      "path": "../runtime-common/tsconfig.build.json"
+    }
+  ]
 }

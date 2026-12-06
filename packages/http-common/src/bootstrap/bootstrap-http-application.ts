@@ -1,5 +1,5 @@
+import { PROCESS_CONFIG } from '@adapters/runtime-common';
 import type { INestApplication, Type } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { HttpAppConfig } from '../config/http-app-config.js';
 import { configureHttpApplication } from './configure-http-application.js';
@@ -12,11 +12,9 @@ export async function bootstrapHttpApplication(
   rootModule: Type<unknown>,
 ): Promise<INestApplication> {
   const app = await NestFactory.create(rootModule, { bufferLogs: true });
-  const config = app.get<ConfigService<HttpAppConfig, true>>(ConfigService);
+  const config = app.get<HttpAppConfig>(PROCESS_CONFIG);
 
-  configureHttpApplication(app, {
-    corsAllowedOrigins: config.get('CORS_ALLOWED_ORIGINS', { infer: true }),
-  });
-  await app.listen(config.get('PORT', { infer: true }));
+  configureHttpApplication(app, { corsAllowedOrigins: config.CORS_ALLOWED_ORIGINS });
+  await app.listen(config.PORT);
   return app;
 }

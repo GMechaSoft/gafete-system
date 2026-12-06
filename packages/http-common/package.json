@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
-  "description": "HTTP pieces shared by both APIs: problem+json filter, validation pipe, config validation, logging and health (ADR-008, ADR-009).",
+  "description": "HTTP pieces shared by both APIs: problem+json filter, validation pipe, HTTP logging, health, OpenAPI emission and bootstrap (ADR-008, ADR-009, ADR-019).",
   "type": "module",
   "exports": {
     ".": {
@@ -21,18 +21,18 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
+    "@adapters/runtime-common": "workspace:*",
     "@core/application": "workspace:*",
     "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
     "class-transformer": "catalog:",
     "class-validator": "catalog:",
     "helmet": "catalog:",
     "nestjs-pino": "catalog:",
     "pino": "catalog:",
     "pino-http": "catalog:",
-    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
