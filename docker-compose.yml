@@ -1,0 +1,72 @@
+# Local development infrastructure only (ADR-017 §7). Never reuse these settings in
+# production. Ports are published on 127.0.0.1 only; credentials come from .env
+# (copy .env.example). The S3-compatible audit archive server is added together with
+# its adapter (ADR-004).
+#
+#   docker compose up -d --wait   # start and wait until every service is healthy
+#   docker compose down           # stop (add -v to also delete the data volumes)
+name: gafete-system
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gafete}
+      POSTGRES_USER: ${POSTGRES_USER:-gafete}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      # Since PostgreSQL 18 the image keeps data in a version subfolder of this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:9.2-alpine
+    # Ephemeral by design (codes live 125 s): no persistence, password required.
+    command:
+      [
+        'valkey-server',
+        '--requirepass',
+        '${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env}',
+        '--save',
+        '',
+        '--appendonly',
+        'no',
+      ]
+    environment:
+      # Lets valkey-cli (healthcheck) authenticate without a password on the command line.
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    ports:
+      - '127.0.0.1:${VALKEY_PORT:-6379}:6379'
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.4-management-alpine
+    # A fixed hostname keeps the node name, and therefore its data directory, stable.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gafete}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:${RABBITMQ_PORT:-5672}:5672'
+      - '127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
