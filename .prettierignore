@@ -23,3 +23,5 @@ pnpm-lock.yaml
 # OpenAPI documents and contract types (pnpm contracts:generate).
 apps/*/openapi.json
 packages/contracts/src/generated/
+# Local code-analysis output (graphify knowledge graph).
+/graphify-out/

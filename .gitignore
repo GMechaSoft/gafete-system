@@ -24,6 +24,9 @@ apps/mobile/ios/
 # Logs
 *.log
 
+# Local code-analysis output (graphify knowledge graph)
+/graphify-out/
+
 # Editors and OS
 .idea/
 .vscode/*
