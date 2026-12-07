@@ -24,14 +24,28 @@ const PERMISSIVE_LICENSES = new Set([
 ]);
 
 /**
- * Reviewed exceptions, valid for development dependencies only. Each entry names the
- * package (a pattern, for per-platform binaries), the license and why it is acceptable.
+ * Reviewed exceptions. Each entry names the package (a pattern, for per-platform binaries),
+ * the license, where it is accepted and why:
+ * - `development`: development dependencies only.
+ * - `build-tooling`: production dependencies too, for packages that only compile an app and
+ *   never reach what is delivered. `expo` declares its CLI, Metro and Babel as regular
+ *   dependencies, so the mobile app's build tooling counts as production (ADR-020 §2).
+ *   Checked against the bundle written by `expo export`: none of these packages is in it.
  */
-const DEVELOPMENT_EXCEPTIONS = [
+const EXCEPTIONS = [
   {
     packagePattern: /^lightningcss(-[a-z0-9-]+)?$/,
     license: 'MPL-2.0',
-    reason: 'CSS transformer used by Vite at build time; its code is not shipped.',
+    scope: 'build-tooling',
+    reason:
+      'CSS transformer run at build time by Vite and by @expo/metro-config (expo → @expo/cli); never bundled.',
+  },
+  {
+    packagePattern: /^caniuse-lite$/,
+    license: 'CC-BY-4.0',
+    scope: 'build-tooling',
+    reason:
+      'Browser-support data read by browserslist at build time (Angular CLI, babel-preset-expo); never bundled.',
   },
 ];
 
@@ -65,10 +79,13 @@ function isPermissive(licenseExpression) {
     );
 }
 
-function findException(dependency) {
-  return DEVELOPMENT_EXCEPTIONS.find(
+/** Production dependencies accept `build-tooling` exceptions only; development, any. */
+function findException(dependency, { production }) {
+  return EXCEPTIONS.find(
     (exception) =>
-      exception.packagePattern.test(dependency.name) && exception.license === dependency.license,
+      exception.packagePattern.test(dependency.name) &&
+      exception.license === dependency.license &&
+      (!production || exception.scope === 'build-tooling'),
   );
 }
 
@@ -77,17 +94,26 @@ function describe(dependency) {
 }
 
 const productionViolations = listLicenses(['--prod']).filter(
-  (dependency) => !isPermissive(dependency.license),
+  (dependency) =>
+    !isPermissive(dependency.license) &&
+    findException(dependency, { production: true }) === undefined,
 );
-const developmentViolations = listLicenses([]).filter(
-  (dependency) => !isPermissive(dependency.license) && findException(dependency) === undefined,
+const allDependencies = listLicenses([]);
+const developmentViolations = allDependencies.filter(
+  (dependency) =>
+    !isPermissive(dependency.license) &&
+    findException(dependency, { production: false }) === undefined,
 );
 
-const acceptedExceptions = listLicenses([]).filter(
-  (dependency) => !isPermissive(dependency.license) && findException(dependency) !== undefined,
-);
-for (const dependency of acceptedExceptions) {
-  console.log(`accepted exception: ${describe(dependency)}: ${findException(dependency).reason}`);
+for (const dependency of allDependencies) {
+  const exception = isPermissive(dependency.license)
+    ? undefined
+    : findException(dependency, { production: false });
+  if (exception !== undefined) {
+    console.log(
+      `accepted ${exception.scope} exception: ${describe(dependency)}: ${exception.reason}`,
+    );
+  }
 }
 
 const violations = [

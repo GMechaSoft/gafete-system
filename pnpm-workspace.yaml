@@ -47,6 +47,35 @@ catalog:
   pg: ^8.23.0
   typeorm: ^1.1.0
 
+  # Web frontends (ADR-011, ADR-016, ADR-020). The mobile app keeps the versions the Expo SDK
+  # decides (expo-*, react, react-native…) in its own package.json, as `expo install` writes
+  # them (ADR-020 §2).
+  '@angular/build': ^22.3.0
+  '@angular/cli': ^22.3.0
+  '@angular/common': ^22.3.0
+  '@angular/compiler': ^22.3.0
+  '@angular/compiler-cli': ^22.3.0
+  '@angular/core': ^22.3.0
+  '@angular/forms': ^22.3.0
+  '@angular/platform-browser': ^22.3.0
+  '@angular/router': ^22.3.0
+  '@testing-library/dom': ^10.4.2
+  '@testing-library/react': ^16.3.3
+  '@types/react': ^19.3.3
+  '@types/react-dom': ^19.3.0
+  '@vitejs/plugin-react': ^6.3.1
+  angular-eslint: ^22.8.0
+  # Expo's own rules without eslint-config-expo, which breaks on ESLint 10 (ADR-020 §5).
+  eslint-plugin-expo: ^1.2.1
+  eslint-plugin-react-hooks: ^7.1.1
+  eslint-plugin-react-refresh: ^0.5.8
+  jsdom: ^31.0.1
+  openapi-fetch: ^0.17.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  tslib: ^2.9.1
+  vite: ^8.4.1
+
 peerDependencyRules:
   allowedVersions:
     # openapi-typescript 7.13 (latest) declares typescript ^5.x; it only prints the AST it
@@ -57,3 +86,10 @@ allowBuilds:
   # Usage-analytics postinstall pulled in by swagger-ui-dist (@nestjs/swagger); denied on
   # purpose: it does nothing the workspace needs.
   '@scarf/scarf': false
+  # Brought in by @angular/build (admin-web). Each ships prebuilt per-platform binaries as
+  # optional dependencies, so its script is not needed; the Angular CLI denies the same four
+  # in the projects it creates.
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

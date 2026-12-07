@@ -8,6 +8,14 @@ coverage/
 .turbo/
 *.tsbuildinfo
 
+# Angular CLI and Expo caches, generated types and native projects (expo prebuild)
+.angular/
+.expo/
+expo-env.d.ts
+.metro-health-check*
+apps/mobile/android/
+apps/mobile/ios/
+
 # Local configuration and secrets (commit .env.example only)
 .env
 .env.*
