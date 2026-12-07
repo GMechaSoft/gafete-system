@@ -126,6 +126,7 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.es.md) | Código de servidor para el primer Administrador y la recuperación | Aceptado |
 | [015](docs/adr/ADR-015-admin-web-session.es.md) | Sesión de la interfaz web: cookie HttpOnly, sesión en servidor y «Mantener sesión activa» con tope | Aceptado |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.es.md) | Verificación desde el navegador: web ligera en React, integrable por iframe, y un único código configurable | Aceptado |
-| [017](docs/adr/ADR-017-workspace-tooling-baseline.es.md) | Base de herramientas del workspace: versiones, ESM, Vitest, ESLint, contratos, logging y entorno local | Aceptado; modificado por 018 y 019 |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.es.md) | Base de herramientas del workspace: versiones, ESM, Vitest, ESLint, contratos, logging y entorno local | Aceptado; modificado por 018, 019 y 020 |
 | [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.es.md) | Hash de contraseñas con Argon2id de `node:crypto`, sobre la última versión estable de Node | Aceptado |
 | [019](docs/adr/ADR-019-process-configuration-runtime-common.es.md) | Configuración y arranque de procesos: paquete `runtime-common` y un esquema por adaptador | Aceptado |
+| [020](docs/adr/ADR-020-frontend-scaffolding.es.md) | Andamiaje de los frontends: capas, versiones de Expo, cliente tipado de la API, pruebas y lint | Aceptado |

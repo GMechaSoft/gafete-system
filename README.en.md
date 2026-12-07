@@ -126,6 +126,7 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [014](docs/adr/ADR-014-admin-setup-and-recovery-code.en.md) | Server code for the first Administrator and recovery | Accepted |
 | [015](docs/adr/ADR-015-admin-web-session.en.md) | Admin web session: HttpOnly cookie, server-side session and a capped "Keep me signed in" | Accepted |
 | [016](docs/adr/ADR-016-web-verification-and-manual-code.en.md) | Browser verification: lightweight React web app, embeddable via iframe, and a single configurable code | Accepted |
-| [017](docs/adr/ADR-017-workspace-tooling-baseline.en.md) | Workspace tooling baseline: versions, ESM, Vitest, ESLint, contracts, logging and local environment | Accepted; amended by 018 and 019 |
+| [017](docs/adr/ADR-017-workspace-tooling-baseline.en.md) | Workspace tooling baseline: versions, ESM, Vitest, ESLint, contracts, logging and local environment | Accepted; amended by 018, 019 and 020 |
 | [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.en.md) | Password hashing with Argon2id from `node:crypto`, on the latest stable Node release | Accepted |
 | [019](docs/adr/ADR-019-process-configuration-runtime-common.en.md) | Process configuration and startup: the `runtime-common` package and one schema per adapter | Accepted |
+| [020](docs/adr/ADR-020-frontend-scaffolding.en.md) | Frontend scaffolding: layers, Expo versions, typed API client, tests and lint | Accepted |

@@ -2,7 +2,7 @@
 
 > Versión en inglés: [ADR-017-workspace-tooling-baseline.en.md](ADR-017-workspace-tooling-baseline.en.md)
 
-**Estado:** Aceptado; §1 (Node.js) modificado por [ADR-018](ADR-018-password-hashing-argon2id-node-crypto.es.md) y §6 por [ADR-019](ADR-019-process-configuration-runtime-common.es.md) · **Fecha:** 2026-12-06 · **Relacionado:** RNF-SEG-03, RNF-MNT-01, RNF-ARC-01, [ADR-001](ADR-001-mobile-app.es.md), [ADR-003](ADR-003-redis-tokens-postgresql-master-data.es.md), [ADR-004](ADR-004-two-tier-async-audit.es.md), [ADR-009](ADR-009-backend-architecture.es.md), [ADR-011](ADR-011-angular-admin-web.es.md), [ADR-016](ADR-016-web-verification-and-manual-code.es.md)
+**Estado:** Aceptado; §1 (Node.js) modificado por [ADR-018](ADR-018-password-hashing-argon2id-node-crypto.es.md), §6 por [ADR-019](ADR-019-process-configuration-runtime-common.es.md) y §4 (lint de la app móvil) por [ADR-020](ADR-020-frontend-scaffolding.es.md) · **Fecha:** 2026-12-06 · **Relacionado:** RNF-SEG-03, RNF-MNT-01, RNF-ARC-01, [ADR-001](ADR-001-mobile-app.es.md), [ADR-003](ADR-003-redis-tokens-postgresql-master-data.es.md), [ADR-004](ADR-004-two-tier-async-audit.es.md), [ADR-009](ADR-009-backend-architecture.es.md), [ADR-011](ADR-011-angular-admin-web.es.md), [ADR-016](ADR-016-web-verification-and-manual-code.es.md)
 
 ## Contexto
 

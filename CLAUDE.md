@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Backend scaffolding is in place (ADR-017, ADR-019):
+Backend and frontend scaffolding is in place (ADR-017, ADR-019, ADR-020):
 
 - `@core/domain`: `ValidationSet` ported from finance-app, error hierarchy, `Clock`.
 - `@core/application`: application errors, `UnitOfWork`, `AuditPublisher`.
@@ -24,8 +24,9 @@ Backend scaffolding is in place (ADR-017, ADR-019):
 - Adapter skeletons: each has a configuration schema, a connection factory and feature folders. They are `persistence-common`, `persistence-typeorm-base`, `persistence-typeorm-postgres`, `token-store-redis`, `messaging-rabbitmq`, `audit-archive-s3` and `security` (empty until its first use case).
 - `@gafete/contracts`.
 - Composition roots: `public-api` and `admin-api` serve `/health`; `worker-audit` starts and exits.
+- Frontends (ADR-020): `mobile` (Expo SDK 58, Expo Router, Android), `admin-web` (Angular 22) and `verify-web` (React 19 + Vite 8). Each has its layer folders, a typed client of its API and one placeholder screen showing whether the API answers.
 
-No app wires an adapter yet: each is connected when its first use case arrives (ADR-019 §4). Pending: the mobile, admin-web and verify-web apps. No business use case is implemented yet.
+No app wires an adapter yet: each is connected when its first use case arrives (ADR-019 §4). Still pending: the mobile platform ports, and the nginx images of the web apps (deployment). No business use case is implemented yet.
 
 ## Commands
 
@@ -34,12 +35,13 @@ Node 26, pinned in the root `devEngines.runtime` (ADR-018): pnpm downloads it an
 | Command | What it does |
 | --- | --- |
 | `pnpm install` | Install. pnpm's minimum-release-age policy stays on: never add `minimumReleaseAgeExclude` or `allowBuilds` entries without asking. |
-| `pnpm build` | `tsc -b` in every package, dependencies first (Turborepo). |
+| `pnpm build` | Every package and app, dependencies first (Turborepo): `tsc -b` in the backend, `ng build`, `vite build` and `expo export --platform android` (Metro bundle) in the frontends. |
 | `pnpm typecheck` | Type-check sources and specs. |
-| `pnpm test` | Vitest in every package. |
+| `pnpm test` | Vitest in every package (admin-web through `ng test`). |
 | `pnpm lint` | ESLint, type-aware, including the naming rules of `coding-conventions`. |
 | `pnpm lint:arch` | Build, then the dependency-cruiser layer rules (ADR-009 §8). |
 | `pnpm check:licenses` | Dependency license allow-list; reviewed exceptions live in `scripts/check-licenses.mjs`. |
+| `pnpm --filter @apps/mobile check:expo` | `expo install --check`: the Expo-managed versions in `apps/mobile/package.json` match the SDK. |
 | `pnpm contracts:generate` | Build both APIs, emit `apps/<api>/openapi.json` (Nest preview mode, no config or infrastructure) and regenerate `packages/contracts/src/generated` with openapi-typescript. Commit the results; never edit them by hand. |
 | `pnpm contracts:check` | `contracts:generate`, then fail if the committed contracts are stale. |
 | `pnpm format` / `pnpm format:check` | Prettier. |
@@ -54,11 +56,19 @@ pnpm --filter @core/domain exec vitest run -t "between is inclusive"
 
 Run a process: `pnpm build`, copy `apps/<app>/.env.example` to `apps/<app>/.env`, then `pnpm --filter @apps/public-api start` (or `admin-api`, `worker-audit`). `start` loads `.env` with Node's `--env-file-if-exists`; variables already in the environment win.
 
+Run a frontend (after `pnpm build`, with the API it calls running):
+
+- `pnpm --filter @apps/verify-web dev`: Vite on port 5173, which the public API's CORS allows in development. Its `.env` sets `VITE_API_URL`.
+- `pnpm --filter @apps/admin-web start`: `ng serve` on port 4200 (pass `--port` if it is taken); `proxy.conf.json` forwards `/api` to the admin API on port 3001.
+- `pnpm --filter @apps/mobile start`: Expo Go on an Android phone. Its `.env` sets `EXPO_PUBLIC_API_URL` to the machine's LAN address, not `localhost`. Set `EXPO_NO_TELEMETRY=1` to turn off Expo CLI telemetry (Angular's is off in `angular.json`).
+
 Workspace mechanics:
 
 - Packages resolve each other through their built `dist/` (`exports` in `package.json`), so dependents need `pnpm build` first; Turborepo does it for `build`, `typecheck` and `test`.
-- ESM everywhere (`"type": "module"`, `nodenext`): relative imports carry the `.js` extension. Vitest's default transformer emits decorator metadata from the tsconfig; no SWC.
+- ESM everywhere (`"type": "module"`). The backend uses `nodenext`, so relative imports carry the `.js` extension; the frontends use `bundler` resolution and extensionless imports (ADR-017 §2). Vitest's default transformer emits decorator metadata from the tsconfig; no SWC.
 - Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. A new package copies an existing one's `package.json`, `tsconfig.json` and `tsconfig.build.json`, and is added to `ALLOWED_PACKAGE_DEPENDENCIES` in `.dependency-cruiser.cjs`.
+- Exception: the versions the Expo SDK decides (`expo*`, `react`, `react-native`, native libraries) live in `apps/mobile/package.json`, written by `expo install`; upgrade them with `pnpm --filter @apps/mobile exec expo install --fix` and check them with `check:expo` (ADR-020 §2).
+- Frontends (ADR-020): each reads its API base URL at build time (`EXPO_PUBLIC_API_URL`, `VITE_API_URL`; never secrets) by name in its composition root; admin-web calls the relative `/api`. mobile and verify-web call the public API with `openapi-fetch` typed by `PublicApiPaths`; admin-web uses Angular's `HttpClient` typed by `AdminApiComponents`. Mobile tests cover pure logic only; verify-web adds Testing Library component tests; admin-web uses Angular's Vitest runner with explicit `vitest` imports.
 - Configuration (ADR-019): each process has a schema extending `RuntimeConfig`/`HttpAppConfig`, and each connected adapter exports its own (`PostgresConfig`, `ValkeyConfig`…). The composition root passes them all to `HttpPlatformModule.forRoot(AppConfig, [AdapterConfig…])` or `RuntimePlatformModule.forRoot(...)`. They are validated together at startup and injected by class. Every property is an environment variable with a class-validator decorator and an explicit type (decorator metadata drives the conversion).
 - No CI yet (each client chooses the platform, ADR-017 §8): run `build`, `typecheck`, `test`, `lint`, `lint:arch`, `check:licenses` and, when an API contract changed, `contracts:check` locally before committing.
 
@@ -72,7 +82,7 @@ The root `README.md` (Spanish, source of truth) and `README.en.md` (translation)
 | `docs/architecture/overview` | Target layered architecture, mapping flow, mobile layering, stack. |
 | `docs/architecture/coding-conventions` | Naming rules (min. 3 chars, no `a`/`x`/`var1`/`tmp`, descriptive callback params, generics as `T` + name), enforced in `eslint.config.js`. Follow them in all new code. |
 | `docs/architecture/reference-projects` | What to migrate from the user's previous projects (see below) and what not to. |
-| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–019 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
+| `docs/adr/ADR-NNN-<slug>` | One decision per file, 001–020 (index in the root `README.md`), all Accepted. While no code relies on an ADR, edit it in place so it states the current decision (no amendment chains); once code depends on it, amend or supersede it with a new ADR and update the old one's status line. |
 
 Requirements say *what*; the *how* goes in ADRs or `architecture/`. Do not implement anything resting on a **Proposed** ADR or an open question in `functional-requirements` without asking the user first (none are open right now; check the file before starting).
 
@@ -151,7 +161,7 @@ Verification contracts should accept optional context fields and pluggable valid
 Source-available under a custom evaluation license (`LICENSE.md`, Spanish, binding; `LICENSE.en.md`, reference translation; update both together). Not open source: production or commercial use requires a contract with the owner.
 
 - Every `package.json` (root and packages) has `"private": true` and `"license": "SEE LICENSE IN LICENSE.md"`; never publish packages to a public registry.
-- Third-party dependencies keep their own licenses. Do not add copyleft or source-available dependencies (GPL, AGPL, LGPL in bundled code, SSPL, BUSL…) without asking: source code may be delivered to clients. `pnpm check:licenses` enforces the allow-list (production dependencies: no exceptions).
+- Third-party dependencies keep their own licenses. Do not add copyleft or source-available dependencies (GPL, AGPL, LGPL in bundled code, SSPL, BUSL…) without asking: source code may be delivered to clients. `pnpm check:licenses` enforces the allow-list. Production dependencies accept only `build-tooling` exceptions: packages that compile an app and never reach what is delivered. `expo` declares its CLI, Metro and Babel as regular dependencies; each such exception is checked against the bundles (ADR-020 §6).
 - External contributions are merged only after the contributor signs a rights-assignment agreement with the owner (LICENSE §7).
 - No per-file license headers; the root license covers the repository.
 
