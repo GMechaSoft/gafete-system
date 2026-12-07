@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Gafete",
+    "slug": "gafete",
+    "version": "0.0.0",
+    "platforms": ["android"],
+    "orientation": "portrait",
+    "scheme": "gafete",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"]
+  }
+}
