@@ -959,6 +959,9 @@ importers:
       '@adapters/runtime-common':
         specifier: workspace:*
         version: link:../runtime-common
+      '@core/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

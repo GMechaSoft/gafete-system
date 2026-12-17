@@ -1,3 +1,5 @@
+import { CollaboratorEntity } from './collaborator/collaborator.entity.js';
+
 /** A TypeORM entity class; TypeORM instantiates entities without arguments. */
 export type EntityClass = new () => object;
 
@@ -5,4 +7,4 @@ export type EntityClass = new () => object;
  * Every TypeORM entity of the persistence layer, registered by each engine's data source.
  * Entities live in their feature folder (`src/<feature>/`) and are listed here.
  */
-export const TYPEORM_ENTITIES: readonly EntityClass[] = [];
+export const TYPEORM_ENTITIES: readonly EntityClass[] = [CollaboratorEntity];

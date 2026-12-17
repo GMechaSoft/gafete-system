@@ -22,6 +22,14 @@ const ALLOWED_PACKAGE_DEPENDENCIES = {
   contracts: [],
 };
 
+/**
+ * Extra packages a layer package's tests (`*.spec.ts`) may import. An engine package runs the
+ * base repositories against its database and builds the aggregates they store (ADR-022 §3).
+ */
+const ALLOWED_TEST_DEPENDENCIES = {
+  'persistence-typeorm-postgres': ['domain'],
+};
+
 /** Feature folders shared by the layer packages, the APIs' HTTP layer and the consumers. */
 const FEATURES = '(collaborator|device-session|badge|admin-identity|audit)';
 /** Delivery layers of the apps: API controllers and broker consumers (ADR-009 §3). */
@@ -29,13 +37,38 @@ const DELIVERY = 'apps/[^/]+/src/(?:http|consumers)';
 const FRONTENDS = '(mobile|admin-web|verify-web)';
 const TEST_FILES = '\\.spec\\.ts$';
 
-const packageBoundaryRules = Object.entries(ALLOWED_PACKAGE_DEPENDENCIES).map(([pkg, allowed]) => ({
-  name: `layer-boundary:${pkg}`,
-  comment: `packages/${pkg} may import only: ${allowed.join(', ') || 'no workspace package'} (ADR-009 §4).`,
-  severity: 'error',
-  from: { path: `^packages/${pkg}/` },
-  to: { path: '^packages/', pathNot: `^packages/(${[pkg, ...allowed].join('|')})/` },
-}));
+function boundaryRule(name, pkg, from, allowed) {
+  return {
+    name,
+    comment: `packages/${pkg} may import only: ${allowed.join(', ') || 'no workspace package'} (ADR-009 §4).`,
+    severity: 'error',
+    from,
+    to: { path: '^packages/', pathNot: `^packages/(${[pkg, ...allowed].join('|')})/` },
+  };
+}
+
+const packageBoundaryRules = Object.entries(ALLOWED_PACKAGE_DEPENDENCIES).flatMap(
+  ([pkg, allowed]) => {
+    const allowedInTests = ALLOWED_TEST_DEPENDENCIES[pkg] ?? [];
+    if (allowedInTests.length === 0) {
+      return [boundaryRule(`layer-boundary:${pkg}`, pkg, { path: `^packages/${pkg}/` }, allowed)];
+    }
+    return [
+      boundaryRule(
+        `layer-boundary:${pkg}`,
+        pkg,
+        { path: `^packages/${pkg}/`, pathNot: TEST_FILES },
+        allowed,
+      ),
+      boundaryRule(
+        `layer-boundary:${pkg}:tests`,
+        pkg,
+        { path: [`^packages/${pkg}/.*${TEST_FILES}`] },
+        [...allowed, ...allowedInTests],
+      ),
+    ];
+  },
+);
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
