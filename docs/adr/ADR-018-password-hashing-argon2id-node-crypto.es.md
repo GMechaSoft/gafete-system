@@ -2,7 +2,7 @@
 
 > Versión en inglés: [ADR-018-password-hashing-argon2id-node-crypto.en.md](ADR-018-password-hashing-argon2id-node-crypto.en.md)
 
-**Estado:** Aceptado · **Fecha:** 2026-12-06 · **Relacionado:** RF-11, RF-12, [ADR-002](ADR-002-collaborator-authentication-and-device-session.es.md), [ADR-009](ADR-009-backend-architecture.es.md), [ADR-012](ADR-012-initial-access-provisioning-port.es.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.es.md), [ADR-017](ADR-017-workspace-tooling-baseline.es.md) (modifica su §1)
+**Estado:** Aceptado · **Fecha:** 2026-12-06 · **Relacionado:** RF-11, RF-12, [ADR-002](ADR-002-collaborator-authentication-and-device-session.es.md), [ADR-009](ADR-009-backend-architecture.es.md), [ADR-012](ADR-012-initial-access-provisioning-port.es.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.es.md), [ADR-017](ADR-017-workspace-tooling-baseline.es.md) (modifica su §1), [ADR-021](ADR-021-collaborator-onboarding.es.md)
 
 ## Contexto
 
@@ -20,8 +20,10 @@
 - Parámetros por defecto, los mínimos que recomienda OWASP para Argon2id: 19 MiB de memoria (`memory: 19456`, en bloques de 1 KiB), 2 pasadas, paralelismo 1, sal aleatoria de 16 bytes (`nonce`) y hash de 32 bytes. Cada despliegue puede subirlos.
 - El hash se guarda en formato PHC (`$argon2id$v=19$m=19456,t=2,p=1$<sal>$<hash>`), con los parámetros junto al resultado. Así se verifica un hash antiguo después de subir los parámetros, y la contraseña se vuelve a hashear con los nuevos en el siguiente inicio de sesión correcto.
 - La comparación es de tiempo constante (`crypto.timingSafeEqual`).
+- La contraseña se normaliza a Unicode NFKC antes de calcular el hash, para que la misma contraseña escrita con teclados distintos coincida.
+- Al verificar, un hash con formato inválido o con parámetros fuera de unos límites (memoria, pasadas, longitudes) no coincide nunca, para que una fila alterada no dispare un cálculo desmedido.
 - Sin *pepper* en el MVP.
-- El puerto de la aplicación y su adaptador se crean con el primer caso de uso que los necesite (cambio de contraseña o alta).
+- El puerto `PasswordHasher` vive en `@core/application` y su adaptador, `Argon2idPasswordHasher`, en `@adapters/security`. Llegaron con el alta de colaborador ([ADR-021](ADR-021-collaborator-onboarding.es.md)).
 
 ### 2. Versión de Node
 

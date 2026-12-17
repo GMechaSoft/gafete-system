@@ -35,13 +35,13 @@
 | --- | --- |
 | [functional-requirements.en.md](functional-requirements.en.md) | Functional requirements `RF-01` … `RF-13`, out of scope, recorded decisions and open questions |
 | [non-functional-requirements.en.md](non-functional-requirements.en.md) | Non-functional requirements by category (`RNF-<CAT>-NN`) |
-| [acceptance-criteria.en.md](acceptance-criteria.en.md) | Acceptance criteria `CA-01` … `CA-62` (*Given / When / Then*) |
+| [acceptance-criteria.en.md](acceptance-criteria.en.md) | Acceptance criteria `CA-01` … `CA-63` (*Given / When / Then*) |
 
 Related documents outside the story:
 
 - Target architecture and stack: [`../../architecture/overview.en.md`](../../architecture/overview.en.md)
 - Lessons from previous projects: [`../../architecture/reference-projects.en.md`](../../architecture/reference-projects.en.md)
-- Decisions: [ADR index](../../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.en.md).
+- Decisions: [ADR index](../../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-022`](../../adr/ADR-022-typeorm-persistence-and-integration-tests.en.md).
 
 ## History
 

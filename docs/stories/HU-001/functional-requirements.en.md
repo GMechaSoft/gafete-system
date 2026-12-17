@@ -95,14 +95,16 @@ Related decisions: [ADR-002](../../adr/ADR-002-collaborator-authentication-and-d
 * The first Human Resources account is registered by an Administrator; afterwards, Human Resources – Manager can create others.
 * Admin accounts also receive a **random initial password**, under the same rules as collaborators' (mandatory change on first sign-in, expiry at the end of the day), seen only by whoever creates the account. For an Administrator created pending by Human Resources, it is generated when the account is **enabled** and only whoever enables it sees it; Human Resources never knows it ([ADR-012](../../adr/ADR-012-initial-access-provisioning-port.en.md)).
 * Human Resources and Administrator work from a **web interface** (RF-12).
-* Onboarding records the collaborator's **corporate email**, mandatory.
+* Onboarding records, all mandatory: **username**, **given names**, **family names**, **corporate email**, **employee number** and **job title**. Human Resources chooses the username, which is independent of the email and is what the collaborator signs in to the app with (RF-10).
+* The username, the corporate email and the employee number are never repeated across collaborators, ignoring case ([ADR-021](../../adr/ADR-021-collaborator-onboarding.en.md)).
+* How the photo shown on the badge and on the verified record (RF-04, RF-06) is recorded is decided in an ADR of its own, before the verification use case.
 * When a collaborator is onboarded, the system generates a **random initial password, distinct for each one**, which they must change on their first sign-in (RF-10).
 * If a collaborator forgets their password, Human Resources – Manager can **regenerate** it: another random one is issued under the same rules and **the collaborator's device session is closed**.
 * Every generated password (initial or regenerated) **expires at the end of the day** it was generated (system's configured time zone) if it has not been used to set a new one.
 * Initial access is delivered through a port, so that in an upcoming phase an email account can be connected and the collaborator sent an invitation with which they create their password from scratch, with no generated password ([ADR-012](../../adr/ADR-012-initial-access-provisioning-port.en.md)).
 * Onboarding, edits, status changes, password regenerations and admin account changes are auditable events (RF-09).
 
-Related decisions: [ADR-011](../../adr/ADR-011-angular-admin-web.en.md), [ADR-012](../../adr/ADR-012-initial-access-provisioning-port.en.md), [ADR-014](../../adr/ADR-014-admin-setup-and-recovery-code.en.md).
+Related decisions: [ADR-011](../../adr/ADR-011-angular-admin-web.en.md), [ADR-012](../../adr/ADR-012-initial-access-provisioning-port.en.md), [ADR-014](../../adr/ADR-014-admin-setup-and-recovery-code.en.md), [ADR-021](../../adr/ADR-021-collaborator-onboarding.en.md).
 
 ## RF-12: Web interface access, first Administrator and recovery
 
@@ -141,7 +143,7 @@ Related decisions: [ADR-010](../../adr/ADR-010-identifiers-and-qr-tokens.en.md),
 
 ## Recorded decisions
 
-Product owner's answers (2026-12-04). Each row holds the current decision on a topic; details are in the cited RF or ADR.
+Product owner's answers (2026-12-04; collaborator data, 2026-12-06). Each row holds the current decision on a topic; details are in the cited RF or ADR.
 
 | Topic | Decision | Reflected in |
 | --- | --- | --- |
@@ -154,6 +156,9 @@ Product owner's answers (2026-12-04). Each row holds the current decision on a t
 | Initial credentials | Random password per collaborator, with a mandatory change on first sign-in. A port will later allow sending an email invitation. | RF-10, RF-11, ADR-012 |
 | Forgotten password | Human Resources – Manager regenerates it. Generated passwords expire the same day. | RF-10, RF-11 |
 | Corporate email | Mandatory at onboarding. | RF-11 |
+| Collaborator data | Username, given names, family names, corporate email, employee number and job title, all mandatory. Username, email and employee number are unique, ignoring case. | RF-11, ADR-021 |
+| Collaborator username | A username of its own, chosen by Human Resources, independent of the email and the employee number. | RF-10, RF-11, ADR-021 |
+| Collaborator photo | Its storage, formats and upload are decided in an ADR of its own, before the verification use case. | RF-04, RF-06, RF-11 |
 | Mobile platforms and tooling | Android only, with React Native + Expo and limited to Expo Go modules. Platform ports to add iOS later. | ADR-001 |
 | Channel for Human Resources and Administrator | Web interface in Angular 21 or later. | RF-11, ADR-011 |
 | Roles and permissions | Collaborator, Human Resources – Viewer, Human Resources – Manager and Administrator, with the permissions in RF-11. There may be several Administrators and at least one must always stay enabled; Human Resources never enables Administrators. Resetting passkeys deletes them and the Administrator never sees them. | RF-11 |

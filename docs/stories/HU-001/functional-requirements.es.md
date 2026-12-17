@@ -95,14 +95,16 @@ Decisiones relacionadas: [ADR-002](../../adr/ADR-002-collaborator-authentication
 * La primera cuenta de Recursos Humanos la registra un Administrador; después, Recursos Humanos – Gestión puede crear otras.
 * Las cuentas administrativas reciben también una **contraseña inicial aleatoria**, con las mismas reglas que la de los colaboradores (cambio obligatorio en el primer ingreso, caducidad al final del día), que solo ve quien crea la cuenta. La de un Administrador creado pendiente por Recursos Humanos se genera al **habilitarlo** y solo la ve quien lo habilita; Recursos Humanos nunca la conoce ([ADR-012](../../adr/ADR-012-initial-access-provisioning-port.es.md)).
 * Recursos Humanos y Administrador trabajan desde una **interfaz web** (RF-12).
-* El alta registra el **correo corporativo** del colaborador, obligatorio.
+* El alta registra, todos obligatorios: **nombre de usuario**, **nombres**, **apellidos**, **correo corporativo**, **número de empleado** y **cargo**. El nombre de usuario lo define Recursos Humanos, es independiente del correo y es con el que el colaborador inicia sesión en la app (RF-10).
+* El nombre de usuario, el correo corporativo y el número de empleado no se repiten entre colaboradores, sin distinguir mayúsculas ([ADR-021](../../adr/ADR-021-collaborator-onboarding.es.md)).
+* Cómo se registra la foto que muestran el gafete y la ficha (RF-04, RF-06) se decide en un ADR propio, antes del caso de uso de verificación.
 * Al dar de alta un colaborador, el sistema genera una **contraseña inicial aleatoria y distinta para cada uno**, que debe cambiar en su primer ingreso (RF-10).
 * Si un colaborador olvida su contraseña, Recursos Humanos – Gestión puede **regenerarla**: se emite otra aleatoria con las mismas reglas y **se cierra la sesión del dispositivo** del colaborador.
 * Toda contraseña generada (inicial o regenerada) **caduca al terminar el día** en que se generó (zona horaria configurada del sistema) si no se ha usado para definir una nueva.
 * La entrega del acceso inicial se hace a través de un puerto, de modo que en una fase próxima pueda conectarse una cuenta de correo y enviarse al colaborador una invitación con la que cree su contraseña desde cero, sin contraseña generada ([ADR-012](../../adr/ADR-012-initial-access-provisioning-port.es.md)).
 * Las altas, ediciones, cambios de estado, regeneraciones de contraseña y cambios de cuentas administrativas son eventos auditables (RF-09).
 
-Decisiones relacionadas: [ADR-011](../../adr/ADR-011-angular-admin-web.es.md), [ADR-012](../../adr/ADR-012-initial-access-provisioning-port.es.md), [ADR-014](../../adr/ADR-014-admin-setup-and-recovery-code.es.md).
+Decisiones relacionadas: [ADR-011](../../adr/ADR-011-angular-admin-web.es.md), [ADR-012](../../adr/ADR-012-initial-access-provisioning-port.es.md), [ADR-014](../../adr/ADR-014-admin-setup-and-recovery-code.es.md), [ADR-021](../../adr/ADR-021-collaborator-onboarding.es.md).
 
 ## RF-12: Acceso a la interfaz web, primer Administrador y recuperación
 
@@ -141,7 +143,7 @@ Decisiones relacionadas: [ADR-010](../../adr/ADR-010-identifiers-and-qr-tokens.e
 
 ## Decisiones registradas
 
-Respuestas del responsable de producto (2026-12-04). Cada fila recoge la decisión vigente de un tema; el detalle está en el RF o ADR citado.
+Respuestas del responsable de producto (2026-12-04; datos del colaborador, 2026-12-06). Cada fila recoge la decisión vigente de un tema; el detalle está en el RF o ADR citado.
 
 | Tema | Decisión | Reflejada en |
 | --- | --- | --- |
@@ -154,6 +156,9 @@ Respuestas del responsable de producto (2026-12-04). Cada fila recoge la decisi�
 | Credenciales iniciales | Contraseña aleatoria por colaborador, con cambio obligatorio en el primer ingreso. Un puerto permitirá más adelante enviar una invitación por correo. | RF-10, RF-11, ADR-012 |
 | Contraseña olvidada | Recursos Humanos – Gestión la regenera. Las contraseñas generadas caducan el mismo día. | RF-10, RF-11 |
 | Correo corporativo | Obligatorio en el alta. | RF-11 |
+| Datos del colaborador | Nombre de usuario, nombres, apellidos, correo corporativo, número de empleado y cargo, todos obligatorios. Usuario, correo y número de empleado son únicos, sin distinguir mayúsculas. | RF-11, ADR-021 |
+| Usuario del colaborador | Un nombre de usuario propio que define Recursos Humanos, independiente del correo y del número de empleado. | RF-10, RF-11, ADR-021 |
+| Foto del colaborador | Su almacenamiento, formatos y carga se deciden en un ADR propio, antes del caso de uso de verificación. | RF-04, RF-06, RF-11 |
 | Plataformas y herramientas móviles | Solo Android, con React Native + Expo y limitado a los módulos de Expo Go. Puertos de plataforma para añadir iOS después. | ADR-001 |
 | Canal de Recursos Humanos y Administrador | Interfaz web en Angular 21 o superior. | RF-11, ADR-011 |
 | Roles y permisos | Colaborador, Recursos Humanos – Consulta, Recursos Humanos – Gestión y Administrador, con los permisos de RF-11. Puede haber varios Administradores y siempre debe quedar uno habilitado; Recursos Humanos nunca habilita Administradores. Restablecer llaves las elimina y el Administrador no las ve. | RF-11 |

@@ -130,3 +130,5 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.es.md) | Hash de contraseñas con Argon2id de `node:crypto`, sobre la última versión estable de Node | Aceptado |
 | [019](docs/adr/ADR-019-process-configuration-runtime-common.es.md) | Configuración y arranque de procesos: paquete `runtime-common` y un esquema por adaptador | Aceptado |
 | [020](docs/adr/ADR-020-frontend-scaffolding.es.md) | Andamiaje de los frontends: capas, versiones de Expo, cliente tipado de la API, pruebas y lint | Aceptado |
+| [021](docs/adr/ADR-021-collaborator-onboarding.es.md) | Alta de colaborador: datos, credencial inicial y autorización en la capa de aplicación | Aceptado |
+| [022](docs/adr/ADR-022-typeorm-persistence-and-integration-tests.es.md) | Persistencia con TypeORM: unidad de trabajo, unicidad y pruebas de integración | Aceptado |

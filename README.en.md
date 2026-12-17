@@ -130,3 +130,5 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [018](docs/adr/ADR-018-password-hashing-argon2id-node-crypto.en.md) | Password hashing with Argon2id from `node:crypto`, on the latest stable Node release | Accepted |
 | [019](docs/adr/ADR-019-process-configuration-runtime-common.en.md) | Process configuration and startup: the `runtime-common` package and one schema per adapter | Accepted |
 | [020](docs/adr/ADR-020-frontend-scaffolding.en.md) | Frontend scaffolding: layers, Expo versions, typed API client, tests and lint | Accepted |
+| [021](docs/adr/ADR-021-collaborator-onboarding.en.md) | Collaborator onboarding: data, initial credential and authorization in the application layer | Accepted |
+| [022](docs/adr/ADR-022-typeorm-persistence-and-integration-tests.en.md) | TypeORM persistence: unit of work, uniqueness and integration tests | Accepted |

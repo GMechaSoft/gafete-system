@@ -163,8 +163,13 @@
 
 ### CA-21: Invalid onboarding data (RF-11, RNF-SEG-03)
 - **Given** an authenticated Administrator or Human Resources – Manager user,
-- **when** they send an onboarding with empty required fields (including the corporate email), whitespace-only values, values outside length limits, an email with an invalid format or unexpected properties,
+- **when** they send an onboarding with empty required fields (username, given names, family names, corporate email, employee number or job title), whitespace-only values, values outside length limits, an email, username or employee number with an invalid format, or unexpected properties,
 - **then** it is rejected with `400` and the list of every error, and nothing is registered.
+
+### CA-63: Unique collaborator data (RF-11)
+- **Given** a registered collaborator,
+- **when** an Administrator or Human Resources – Manager onboards another one with the same username, corporate email or employee number, even in a different case,
+- **then** it is rejected with `409` naming the repeated value and nothing is registered; **and if** two onboardings with the same value arrive at once, only one is registered.
 
 ### CA-26: Editing and status change (RF-11, RF-07)
 - **Given** an Administrator or Human Resources – Manager user signed in to the web interface,

@@ -2,7 +2,7 @@
 
 > English translation of [ADR-018-password-hashing-argon2id-node-crypto.es.md](ADR-018-password-hashing-argon2id-node-crypto.es.md). The Spanish version is the source of truth.
 
-**Status:** Accepted · **Date:** 2026-12-06 · **Related:** RF-11, RF-12, [ADR-002](ADR-002-collaborator-authentication-and-device-session.en.md), [ADR-009](ADR-009-backend-architecture.en.md), [ADR-012](ADR-012-initial-access-provisioning-port.en.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.en.md), [ADR-017](ADR-017-workspace-tooling-baseline.en.md) (amends its §1)
+**Status:** Accepted · **Date:** 2026-12-06 · **Related:** RF-11, RF-12, [ADR-002](ADR-002-collaborator-authentication-and-device-session.en.md), [ADR-009](ADR-009-backend-architecture.en.md), [ADR-012](ADR-012-initial-access-provisioning-port.en.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.en.md), [ADR-017](ADR-017-workspace-tooling-baseline.en.md) (amends its §1), [ADR-021](ADR-021-collaborator-onboarding.en.md)
 
 ## Context
 
@@ -20,8 +20,10 @@
 - Default parameters, OWASP's minimum recommendation for Argon2id: 19 MiB of memory (`memory: 19456`, in 1 KiB blocks), 2 passes, parallelism 1, a 16-byte random salt (`nonce`) and a 32-byte hash. Each deployment may raise them.
 - The hash is stored in PHC format (`$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>`), with the parameters next to the result. An old hash can therefore be verified after the parameters are raised, and the password is rehashed with the new ones on the next successful sign-in.
 - Comparison is constant-time (`crypto.timingSafeEqual`).
+- The password is normalized to Unicode NFKC before hashing, so the same password typed on different keyboards matches.
+- On verification, a malformed hash, or one with parameters outside set bounds (memory, passes, lengths), never matches, so a tampered row cannot trigger an excessive computation.
 - No pepper in the MVP.
-- The application port and its adapter are created with the first use case that needs them (password change or onboarding).
+- The `PasswordHasher` port lives in `@core/application` and its adapter, `Argon2idPasswordHasher`, in `@adapters/security`. They arrived with collaborator onboarding ([ADR-021](ADR-021-collaborator-onboarding.en.md)).
 
 ### 2. Node version
 

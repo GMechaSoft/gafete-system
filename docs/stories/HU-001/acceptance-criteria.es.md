@@ -163,8 +163,13 @@ Formato *Dado / Cuando / Entonces*. Los tiempos (rotación 120 s, caducidad 125 
 
 ### CA-21: Datos de alta inválidos (RF-11, RNF-SEG-03)
 - **Dado** un Administrador o Recursos Humanos – Gestión autenticado,
-- **cuando** envía un alta con campos obligatorios vacíos (incluido el correo corporativo), solo con espacios, fuera de los límites de longitud, con un correo con formato inválido o con propiedades no previstas,
+- **cuando** envía un alta con campos obligatorios vacíos (nombre de usuario, nombres, apellidos, correo corporativo, número de empleado o cargo), solo con espacios, fuera de los límites de longitud, con un correo, un nombre de usuario o un número de empleado con formato inválido, o con propiedades no previstas,
 - **entonces** se rechaza con `400` y la lista de todos los errores, y no se registra nada.
+
+### CA-63: Datos únicos del colaborador (RF-11)
+- **Dado** un colaborador registrado,
+- **cuando** un Administrador o Recursos Humanos – Gestión da de alta otro con el mismo nombre de usuario, correo corporativo o número de empleado, aunque cambien las mayúsculas,
+- **entonces** se rechaza con `409` indicando el dato repetido y no se registra nada; **y si** dos altas con el mismo dato llegan a la vez, solo una queda registrada.
 
 ### CA-26: Edición y cambio de estado (RF-11, RF-07)
 - **Dado** un Administrador o Recursos Humanos – Gestión autenticado en la interfaz web,

@@ -35,13 +35,13 @@
 | --- | --- |
 | [functional-requirements.es.md](functional-requirements.es.md) | Requerimientos funcionales `RF-01` … `RF-13`, fuera de alcance, decisiones registradas y preguntas abiertas |
 | [non-functional-requirements.es.md](non-functional-requirements.es.md) | Requerimientos no funcionales por categoría (`RNF-<CAT>-NN`) |
-| [acceptance-criteria.es.md](acceptance-criteria.es.md) | Criterios de aceptación `CA-01` … `CA-62` (*Dado / Cuando / Entonces*) |
+| [acceptance-criteria.es.md](acceptance-criteria.es.md) | Criterios de aceptación `CA-01` … `CA-63` (*Dado / Cuando / Entonces*) |
 
 Documentos relacionados fuera de la historia:
 
 - Arquitectura objetivo y stack: [`../../architecture/overview.es.md`](../../architecture/overview.es.md)
 - Lecciones de proyectos previos: [`../../architecture/reference-projects.es.md`](../../architecture/reference-projects.es.md)
-- Decisiones: [índice de ADRs](../../../README.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-016`](../../adr/ADR-016-web-verification-and-manual-code.es.md).
+- Decisiones: [índice de ADRs](../../../README.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-022`](../../adr/ADR-022-typeorm-persistence-and-integration-tests.es.md).
 
 ## Historial
 
