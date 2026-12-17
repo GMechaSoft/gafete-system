@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
-    "noEmit": true
+    "noEmit": true,
+    // Temporal ships in Node 26 (ADR-018); TypeScript 6.0 still types it as ESNext.
+    "lib": ["ES2024", "ESNext.Temporal"]
   },
   "include": ["src"]
 }
