@@ -143,7 +143,7 @@ Decisiones relacionadas: [ADR-010](../../adr/ADR-010-identifiers-and-qr-tokens.e
 
 ## Decisiones registradas
 
-Respuestas del responsable de producto (2026-12-04; datos del colaborador, 2026-12-06). Cada fila recoge la decisión vigente de un tema; el detalle está en el RF o ADR citado.
+Respuestas del responsable de producto (2026-12-04; datos del colaborador, 2026-12-06; contraseñas e intentos de inicio de sesión, 2026-12-28). Cada fila recoge la decisión vigente de un tema; el detalle está en el RF o ADR citado.
 
 | Tema | Decisión | Reflejada en |
 | --- | --- | --- |
@@ -158,6 +158,8 @@ Respuestas del responsable de producto (2026-12-04; datos del colaborador, 2026-
 | Correo corporativo | Obligatorio en el alta. | RF-11 |
 | Datos del colaborador | Nombre de usuario, nombres, apellidos, correo corporativo, número de empleado y cargo, todos obligatorios. Usuario, correo y número de empleado son únicos, sin distinguir mayúsculas. | RF-11, ADR-021 |
 | Usuario del colaborador | Un nombre de usuario propio que define Recursos Humanos, independiente del correo y del número de empleado. | RF-10, RF-11, ADR-021 |
+| Contraseñas elegidas por el usuario | De 12 a 128 caracteres, sin reglas de composición; se rechazan las contraseñas comunes. | RF-10, RF-11, RF-12, ADR-023 |
+| Intentos fallidos de inicio de sesión | Límite por cuenta y por IP con espera progresiva, sin bloqueo permanente. | RF-10, RF-12, ADR-023 |
 | Foto del colaborador | Su almacenamiento, formatos y carga se deciden en un ADR propio, antes del caso de uso de verificación. | RF-04, RF-06, RF-11 |
 | Plataformas y herramientas móviles | Solo Android, con React Native + Expo y limitado a los módulos de Expo Go. Puertos de plataforma para añadir iOS después. | ADR-001 |
 | Canal de Recursos Humanos y Administrador | Interfaz web en Angular 21 o superior. | RF-11, ADR-011 |

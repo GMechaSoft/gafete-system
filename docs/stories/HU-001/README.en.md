@@ -41,7 +41,7 @@ Related documents outside the story:
 
 - Target architecture and stack: [`../../architecture/overview.en.md`](../../architecture/overview.en.md)
 - Lessons from previous projects: [`../../architecture/reference-projects.en.md`](../../architecture/reference-projects.en.md)
-- Decisions: [ADR index](../../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-022`](../../adr/ADR-022-typeorm-persistence-and-integration-tests.en.md).
+- Decisions: [ADR index](../../../README.en.md#adr-index). All accepted: [`ADR-001`](../../adr/ADR-001-mobile-app.en.md) to [`ADR-023`](../../adr/ADR-023-chosen-passwords-sign-in-limits-and-setup-flow.en.md).
 
 ## History
 

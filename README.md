@@ -132,3 +132,4 @@ Sistema de gafete digital verificable: app móvil unificada Cliente/Colaborador,
 | [020](docs/adr/ADR-020-frontend-scaffolding.es.md) | Andamiaje de los frontends: capas, versiones de Expo, cliente tipado de la API, pruebas y lint | Aceptado |
 | [021](docs/adr/ADR-021-collaborator-onboarding.es.md) | Alta de colaborador: datos, credencial inicial y autorización en la capa de aplicación | Aceptado |
 | [022](docs/adr/ADR-022-typeorm-persistence-and-integration-tests.es.md) | Persistencia con TypeORM: unidad de trabajo, unicidad y pruebas de integración | Aceptado |
+| [023](docs/adr/ADR-023-chosen-passwords-sign-in-limits-and-setup-flow.es.md) | Contraseñas elegidas, límite de intentos de inicio de sesión y flujo del asistente del primer Administrador | Aceptado |
