@@ -143,7 +143,7 @@ Related decisions: [ADR-010](../../adr/ADR-010-identifiers-and-qr-tokens.en.md),
 
 ## Recorded decisions
 
-Product owner's answers (2026-12-04; collaborator data, 2026-12-06). Each row holds the current decision on a topic; details are in the cited RF or ADR.
+Product owner's answers (2026-12-04; collaborator data, 2026-12-06; passwords and sign-in attempts, 2026-12-28). Each row holds the current decision on a topic; details are in the cited RF or ADR.
 
 | Topic | Decision | Reflected in |
 | --- | --- | --- |
@@ -158,6 +158,8 @@ Product owner's answers (2026-12-04; collaborator data, 2026-12-06). Each row ho
 | Corporate email | Mandatory at onboarding. | RF-11 |
 | Collaborator data | Username, given names, family names, corporate email, employee number and job title, all mandatory. Username, email and employee number are unique, ignoring case. | RF-11, ADR-021 |
 | Collaborator username | A username of its own, chosen by Human Resources, independent of the email and the employee number. | RF-10, RF-11, ADR-021 |
+| Passwords chosen by the user | From 12 to 128 characters, no composition rules; common passwords are rejected. | RF-10, RF-11, RF-12, ADR-023 |
+| Failed sign-in attempts | Limit per account and per IP with a progressive wait, no permanent lockout. | RF-10, RF-12, ADR-023 |
 | Collaborator photo | Its storage, formats and upload are decided in an ADR of its own, before the verification use case. | RF-04, RF-06, RF-11 |
 | Mobile platforms and tooling | Android only, with React Native + Expo and limited to Expo Go modules. Platform ports to add iOS later. | ADR-001 |
 | Channel for Human Resources and Administrator | Web interface in Angular 21 or later. | RF-11, ADR-011 |
