@@ -1,14 +1,18 @@
+import {
+  AccountIdentifierFormats,
+  AccountIdentifierLimits,
+} from '../sdk/credentials/account-identifiers.js';
+
 /**
  * Limits of the collaborator's data (ADR-021). The edge DTOs reuse them through the
  * application's re-export (ADR-006, ADR-009 §5). Lengths count Unicode code points, like
  * PostgreSQL's `varchar(n)`.
  */
 export const CollaboratorLimits = {
-  USERNAME_MIN_LENGTH: 3,
-  USERNAME_MAX_LENGTH: 32,
+  USERNAME_MIN_LENGTH: AccountIdentifierLimits.USERNAME_MIN_LENGTH,
+  USERNAME_MAX_LENGTH: AccountIdentifierLimits.USERNAME_MAX_LENGTH,
   NAMES_MAX_LENGTH: 100,
-  /** The longest address SMTP accepts (RFC 5321). */
-  CORPORATE_EMAIL_MAX_LENGTH: 254,
+  CORPORATE_EMAIL_MAX_LENGTH: AccountIdentifierLimits.EMAIL_MAX_LENGTH,
   EMPLOYEE_NUMBER_MAX_LENGTH: 32,
   JOB_TITLE_MAX_LENGTH: 100,
 } as const;
@@ -18,12 +22,10 @@ export const CollaboratorLimits = {
  * employee number in upper case. None of the patterns can backtrack.
  */
 export const CollaboratorFormats = {
-  /** Lower-case ASCII letters and digits, optionally joined by single `.`, `-` or `_`. */
-  USERNAME: /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/,
+  USERNAME: AccountIdentifierFormats.USERNAME,
   /** Upper-case ASCII letters and digits, optionally joined by single hyphens. */
   EMPLOYEE_NUMBER: /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/,
-  /** `local@domain.tld` without spaces; a shape check, not a full RFC 5322 parser. */
-  CORPORATE_EMAIL: /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/,
+  CORPORATE_EMAIL: AccountIdentifierFormats.EMAIL,
 } as const;
 
 /** Error codes of the collaborator aggregate, stable for clients (ADR-008). */
