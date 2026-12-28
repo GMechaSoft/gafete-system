@@ -33,3 +33,9 @@ apps/mobile/ios/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Mcp
+.playwright-mcp
+
+# Claude
+.claude/
