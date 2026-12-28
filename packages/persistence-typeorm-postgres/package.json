@@ -19,17 +19,18 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --exclude \"**/*.integration.spec.ts\"",
     "test:integration": "vitest run integration.spec --testTimeout=30000 --hookTimeout=60000",
-    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "migrate": "node --enable-source-maps --env-file-if-exists=../../apps/admin-api/.env dist/cli/run-migrations.js"
   },
   "dependencies": {
     "@adapters/persistence-typeorm-base": "workspace:*",
+    "@adapters/runtime-common": "workspace:*",
     "class-validator": "catalog:",
     "pg": "catalog:",
     "reflect-metadata": "catalog:",
     "typeorm": "catalog:"
   },
   "devDependencies": {
-    "@adapters/runtime-common": "workspace:*",
     "@core/domain": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

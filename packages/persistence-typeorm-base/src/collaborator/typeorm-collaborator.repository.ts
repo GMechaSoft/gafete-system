@@ -1,9 +1,9 @@
 import {
   CollaboratorErrorCodes,
-  ConflictError,
   type Collaborator,
   type CollaboratorRepository,
 } from '@core/domain';
+import { translateUniqueViolation } from '../sdk/errors/translate-unique-violation.js';
 import type { UniqueViolationReader } from '../sdk/errors/unique-violation-reader.js';
 import type { TypeOrmUnitOfWork } from '../sdk/transactions/typeorm-unit-of-work.js';
 import { CollaboratorPersistenceMapper } from './collaborator-persistence.mapper.js';
@@ -30,20 +30,15 @@ export class TypeOrmCollaboratorRepository implements CollaboratorRepository {
   ) {}
 
   async add(collaborator: Collaborator): Promise<void> {
-    try {
-      await this.unitOfWork.entityManager.insert(
-        CollaboratorEntity,
-        this.#mapper.toPersistence(collaborator),
-      );
-    } catch (error) {
-      const constraint = this.readUniqueViolation(error);
-      const conflictCode = constraint && CONFLICT_CODES_BY_CONSTRAINT.get(constraint);
-      if (conflictCode) {
-        const message = `Constraint ${constraint} rejected the collaborator.`;
-        throw new ConflictError(conflictCode, message, { cause: error });
-      }
-      throw error;
-    }
+    await translateUniqueViolation(
+      () =>
+        this.unitOfWork.entityManager.insert(
+          CollaboratorEntity,
+          this.#mapper.toPersistence(collaborator),
+        ),
+      this.readUniqueViolation,
+      CONFLICT_CODES_BY_CONSTRAINT,
+    );
   }
 
   async findById(id: string): Promise<Collaborator | null> {

@@ -13,6 +13,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
+    "db:migrate": "turbo run build --filter=@adapters/persistence-typeorm-postgres --output-logs=errors-only && pnpm --filter @adapters/persistence-typeorm-postgres migrate",
     "lint": "eslint .",
     "lint:arch": "turbo run build --output-logs=errors-only && depcruise --config .dependency-cruiser.cjs --output-type err-long apps packages",
     "check:licenses": "node scripts/check-licenses.mjs",
