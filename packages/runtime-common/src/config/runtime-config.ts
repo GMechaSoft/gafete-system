@@ -1,4 +1,4 @@
-import { IsIn } from 'class-validator';
+import { IsIn, IsTimeZone } from 'class-validator';
 
 export const RUNTIME_ENVIRONMENTS = ['development', 'test', 'production'] as const;
 export type RuntimeEnvironment = (typeof RUNTIME_ENVIRONMENTS)[number];
@@ -16,4 +16,8 @@ export class RuntimeConfig {
 
   @IsIn(LOG_LEVELS)
   LOG_LEVEL: LogLevel = 'info';
+
+  /** IANA zone of the deployment, for rules about calendar days (RF-11). */
+  @IsTimeZone()
+  TIME_ZONE: string = 'UTC';
 }

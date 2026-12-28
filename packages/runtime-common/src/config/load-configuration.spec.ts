@@ -48,6 +48,7 @@ describe('loadConfiguration', () => {
       'LOG_LEVEL',
       'NODE_ENV',
       'PORT',
+      'TIME_ZONE',
     ]);
     expect(configuration.get(AdapterTestConfig)).toEqual({ SECRET_PEPPER: 'pepper' });
   });

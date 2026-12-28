@@ -16,6 +16,7 @@ export {
   type LogLevel,
   type RuntimeEnvironment,
 } from './config/runtime-config.js';
+export { SystemClock } from './time/system-clock.js';
 export {
   REDACTED_LOG_PATHS,
   createLoggerOptions,
