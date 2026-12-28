@@ -413,9 +413,27 @@ importers:
       '@adapters/http-common':
         specifier: workspace:*
         version: link:../../packages/http-common
+      '@adapters/persistence-typeorm-base':
+        specifier: workspace:*
+        version: link:../../packages/persistence-typeorm-base
+      '@adapters/persistence-typeorm-postgres':
+        specifier: workspace:*
+        version: link:../../packages/persistence-typeorm-postgres
+      '@adapters/runtime-common':
+        specifier: workspace:*
+        version: link:../../packages/runtime-common
+      '@adapters/security':
+        specifier: workspace:*
+        version: link:../../packages/security
+      '@adapters/token-store-redis':
+        specifier: workspace:*
+        version: link:../../packages/token-store-redis
       '@core/application':
         specifier: workspace:*
         version: link:../../packages/application
+      '@core/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -943,6 +961,9 @@ importers:
       '@adapters/persistence-typeorm-base':
         specifier: workspace:*
         version: link:../persistence-typeorm-base
+      '@adapters/runtime-common':
+        specifier: workspace:*
+        version: link:../runtime-common
       class-validator:
         specifier: 'catalog:'
         version: 0.15.1
@@ -958,9 +979,6 @@ importers:
     devDependencies:
       '@core/domain':
         specifier: workspace:*
-      '@adapters/runtime-common':
-        specifier: workspace:*
-        version: link:../runtime-common
         version: link:../domain
       '@types/node':
         specifier: 'catalog:'

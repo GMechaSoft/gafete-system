@@ -15,7 +15,13 @@
   },
   "dependencies": {
     "@adapters/http-common": "workspace:*",
+    "@adapters/persistence-typeorm-base": "workspace:*",
+    "@adapters/persistence-typeorm-postgres": "workspace:*",
+    "@adapters/runtime-common": "workspace:*",
+    "@adapters/security": "workspace:*",
+    "@adapters/token-store-redis": "workspace:*",
     "@core/application": "workspace:*",
+    "@core/domain": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/cqrs": "catalog:",

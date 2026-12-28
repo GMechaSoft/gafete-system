@@ -42,4 +42,12 @@ describe('public API composition', () => {
     expect(response.status).toBe(404);
     expect(response.headers['content-type']).toMatch(/^application\/problem\+json/);
   });
+
+  it.each(['/setup/status', '/setup/first-administrator'])(
+    'has no administrative route %s (CA-52)',
+    async (path) => {
+      expect((await request(server()).get(path)).status).toBe(404);
+      expect((await request(server()).post(path)).status).toBe(404);
+    },
+  );
 });
