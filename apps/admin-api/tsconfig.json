@@ -10,7 +10,25 @@
       "path": "../../packages/application/tsconfig.build.json"
     },
     {
+      "path": "../../packages/domain/tsconfig.build.json"
+    },
+    {
       "path": "../../packages/http-common/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/persistence-typeorm-base/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/persistence-typeorm-postgres/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/runtime-common/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/security/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/token-store-redis/tsconfig.build.json"
     }
   ]
 }
