@@ -8,6 +8,8 @@ import { createValidationPipe } from '../validation/create-validation-pipe.js';
 export interface HttpApplicationOptions {
   /** Browser origins allowed by CORS; empty disables CORS. */
   readonly corsAllowedOrigins: readonly string[];
+  /** Reverse proxies whose `X-Forwarded-For` entries are trusted; none by default. */
+  readonly trustedProxyHops?: number;
 }
 
 /**
@@ -17,9 +19,11 @@ export interface HttpApplicationOptions {
  */
 export function configureHttpApplication(
   app: INestApplication,
-  { corsAllowedOrigins }: HttpApplicationOptions,
+  { corsAllowedOrigins, trustedProxyHops = 0 }: HttpApplicationOptions,
 ): void {
   app.useLogger(app.get(Logger));
+  const server = app.getHttpAdapter().getInstance() as { set(name: string, value: unknown): void };
+  server.set('trust proxy', trustedProxyHops);
   app.use(helmet());
   if (corsAllowedOrigins.length > 0) {
     app.enableCors({ origin: [...corsAllowedOrigins] });

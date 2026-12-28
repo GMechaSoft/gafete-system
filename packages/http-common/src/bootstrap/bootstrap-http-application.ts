@@ -14,7 +14,10 @@ export async function bootstrapHttpApplication(
   const app = await NestFactory.create(rootModule, { bufferLogs: true });
   const config = app.get<HttpAppConfig>(PROCESS_CONFIG);
 
-  configureHttpApplication(app, { corsAllowedOrigins: config.CORS_ALLOWED_ORIGINS });
+  configureHttpApplication(app, {
+    corsAllowedOrigins: config.CORS_ALLOWED_ORIGINS,
+    trustedProxyHops: config.TRUSTED_PROXY_HOPS,
+  });
   await app.listen(config.PORT);
   return app;
 }

@@ -13,6 +13,16 @@ export class HttpAppConfig extends RuntimeConfig {
   PORT!: number;
 
   /**
+   * Reverse proxies in front of the process (e.g. 1 behind nginx). The client address is read
+   * from that many `X-Forwarded-For` entries; with 0 the header is ignored, so nobody can
+   * forge their address.
+   */
+  @IsInt()
+  @Min(0)
+  @Max(10)
+  TRUSTED_PROXY_HOPS: number = 0;
+
+  /**
    * Comma-separated browser origins allowed by CORS. Empty disables CORS: native apps
    * and same-origin web apps (behind the nginx proxy) do not need it.
    */

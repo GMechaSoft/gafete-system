@@ -11,6 +11,7 @@ export const REDACTED_LOG_PATHS: readonly string[] = [
   '*.newPassword',
   '*.currentPassword',
   '*.code',
+  '*.serverCode',
   '*.secret',
   '*.token',
 ];
