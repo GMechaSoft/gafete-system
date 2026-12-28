@@ -25,6 +25,14 @@ export class PasswordCredential {
     return new PasswordCredential(passwordHash, true, startOfNextDay(clock.now(), clock.timeZone));
   }
 
+  /** A password chosen by its user (ADR-023): no forced change and no expiry. */
+  static chosen(passwordHash: string): PasswordCredential {
+    new ValidationSet('PASSWORD_CREDENTIAL_INVALID')
+      .notBlank('passwordHash', passwordHash)
+      .throwIfInvalid();
+    return new PasswordCredential(passwordHash, false, null);
+  }
+
   /** Rebuilds a stored credential without validating it; for persistence mappers only (ADR-007). */
   static reconstitute(
     passwordHash: string,

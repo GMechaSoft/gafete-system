@@ -1,5 +1,7 @@
+import { EMAIL_RULE, USERNAME_RULE } from '../sdk/credentials/account-identifiers.js';
 import type { PasswordCredential } from '../sdk/credentials/password-credential.js';
 import type { Clock } from '../sdk/time/clock.js';
+import { checkText, normalizeText } from '../sdk/validation/text-rules.js';
 import { ValidationSet } from '../sdk/validation/validation-set.js';
 import {
   CollaboratorErrorCodes,
@@ -26,12 +28,6 @@ export interface CollaboratorState extends CollaboratorProfile {
   readonly status: CollaboratorStatus;
   readonly credential: PasswordCredential;
   readonly onboardedAt: Date;
-}
-
-interface TextRule {
-  readonly minLength?: number;
-  readonly maxLength: number;
-  readonly format?: { readonly pattern: RegExp; readonly name: string };
 }
 
 /**
@@ -64,21 +60,14 @@ export class Collaborator {
       'id',
       id,
     );
-    checkText(validation, 'username', normalized.username, {
-      minLength: CollaboratorLimits.USERNAME_MIN_LENGTH,
-      maxLength: CollaboratorLimits.USERNAME_MAX_LENGTH,
-      format: { pattern: CollaboratorFormats.USERNAME, name: 'USERNAME' },
-    });
+    checkText(validation, 'username', normalized.username, USERNAME_RULE);
     checkText(validation, 'givenNames', normalized.givenNames, {
       maxLength: CollaboratorLimits.NAMES_MAX_LENGTH,
     });
     checkText(validation, 'familyNames', normalized.familyNames, {
       maxLength: CollaboratorLimits.NAMES_MAX_LENGTH,
     });
-    checkText(validation, 'corporateEmail', normalized.corporateEmail, {
-      maxLength: CollaboratorLimits.CORPORATE_EMAIL_MAX_LENGTH,
-      format: { pattern: CollaboratorFormats.CORPORATE_EMAIL, name: 'EMAIL' },
-    });
+    checkText(validation, 'corporateEmail', normalized.corporateEmail, EMAIL_RULE);
     checkText(validation, 'employeeNumber', normalized.employeeNumber, {
       maxLength: CollaboratorLimits.EMPLOYEE_NUMBER_MAX_LENGTH,
       format: { pattern: CollaboratorFormats.EMPLOYEE_NUMBER, name: 'EMPLOYEE_NUMBER' },
@@ -157,19 +146,4 @@ function normalizeProfile(profile: CollaboratorProfile): CollaboratorProfile {
     employeeNumber: normalizeText(profile.employeeNumber).toUpperCase(),
     jobTitle: normalizeText(profile.jobTitle),
   };
-}
-
-/** Unicode NFC, trimmed, with every run of whitespace collapsed to one space. */
-function normalizeText(value: string): string {
-  return value.normalize('NFC').trim().replace(/\s+/gu, ' ');
-}
-
-/** A missing value reports `NOT_BLANK` only; a present one is checked for length and format. */
-function checkText(validation: ValidationSet, field: string, value: string, rule: TextRule): void {
-  if (value.length === 0) {
-    validation.notBlank(field, value);
-    return;
-  }
-  validation.lengthBetween(field, value, rule.minLength ?? 1, rule.maxLength);
-  if (rule.format) validation.matches(field, value, rule.format.pattern, rule.format.name);
 }
