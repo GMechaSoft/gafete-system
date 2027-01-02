@@ -13,6 +13,7 @@ export {
   DEFAULT_ARGON2ID_PARAMETERS,
   type Argon2idParameters,
 } from './sdk/passwords/argon2id-password-hasher.js';
+export { RandomSecretTokens } from './sdk/tokens/random-secret-tokens.js';
 export { EmbeddedCommonPasswordChecker } from './sdk/passwords/embedded-common-password-checker.js';
 export {
   GENERATED_PASSWORD_LENGTH,
