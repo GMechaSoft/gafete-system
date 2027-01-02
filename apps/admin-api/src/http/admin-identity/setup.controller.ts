@@ -1,3 +1,4 @@
+import { AllowAnonymous } from '@adapters/http-common';
 import {
   CompleteFirstAdministratorSetupCommand,
   GetSetupStatusQuery,
@@ -28,6 +29,7 @@ import {
  * credential, and the wizard closes for good once an Administrator exists.
  */
 @ApiTags('setup')
+@AllowAnonymous()
 @Controller('setup')
 export class SetupController {
   constructor(

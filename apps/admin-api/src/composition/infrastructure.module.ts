@@ -1,4 +1,5 @@
 import {
+  TypeOrmAdminSessionRepository,
   TypeOrmAdminUserRepository,
   TypeOrmInstallationRepository,
   TypeOrmUnitOfWork,
@@ -13,25 +14,37 @@ import {
   Argon2idPasswordHasher,
   ConfiguredServerCodeVerifier,
   EmbeddedCommonPasswordChecker,
+  RandomSecretTokens,
   SimpleWebAuthnPasskeyVerifier,
   UuidV7IdGenerator,
 } from '@adapters/security';
 import {
   createValkeyClient,
-  RedisPasskeyChallengeStore,
+  RedisPasskeyCeremonyStore,
+  RedisSignInAttemptLimiter,
+  SignInLimitConfig,
   ValkeyConfig,
 } from '@adapters/token-store-redis';
 import {
   AUDIT_PUBLISHER,
   COMMON_PASSWORD_CHECKER,
   ID_GENERATOR,
-  PASSKEY_CHALLENGE_STORE,
+  PASSKEY_CEREMONY_STORE,
   PASSKEY_VERIFIER,
   PASSWORD_HASHER,
+  SECRET_TOKENS,
   SERVER_CODE_VERIFIER,
+  SIGN_IN_ATTEMPT_LIMITER,
   UNIT_OF_WORK,
 } from '@core/application';
-import { ADMIN_USER_REPOSITORY, CLOCK, INSTALLATION_REPOSITORY } from '@core/domain';
+import {
+  ADMIN_SESSION_POLICY,
+  ADMIN_SESSION_REPOSITORY,
+  ADMIN_USER_REPOSITORY,
+  CLOCK,
+  INSTALLATION_REPOSITORY,
+  type AdminSessionPolicy,
+} from '@core/domain';
 import {
   Inject,
   Logger,
@@ -52,6 +65,9 @@ type ValkeyClient = ReturnType<typeof createValkeyClient>;
 const PROCESS_NAME = 'gafete-admin-api';
 const RELYING_PARTY_NAME = 'Gafete';
 
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
 const PORT_BINDINGS: Provider[] = [
   {
     provide: CLOCK,
@@ -60,6 +76,16 @@ const PORT_BINDINGS: Provider[] = [
   },
   { provide: ID_GENERATOR, useClass: UuidV7IdGenerator },
   { provide: PASSWORD_HASHER, useFactory: () => new Argon2idPasswordHasher() },
+  { provide: SECRET_TOKENS, useClass: RandomSecretTokens },
+  {
+    provide: ADMIN_SESSION_POLICY,
+    inject: [AdminApiConfig],
+    useFactory: (config: AdminApiConfig): AdminSessionPolicy => ({
+      idleTimeoutMs: config.SESSION_IDLE_MINUTES * MINUTE_MS,
+      absoluteLifetimeMs: config.SESSION_MAX_DAYS * DAY_MS,
+      reauthenticationWindowMs: config.REAUTHENTICATION_MINUTES * MINUTE_MS,
+    }),
+  },
   { provide: COMMON_PASSWORD_CHECKER, useClass: EmbeddedCommonPasswordChecker },
   { provide: AUDIT_PUBLISHER, useClass: UnconnectedAuditPublisher },
   {
@@ -78,9 +104,15 @@ const PORT_BINDINGS: Provider[] = [
       }),
   },
   {
-    provide: PASSKEY_CHALLENGE_STORE,
+    provide: PASSKEY_CEREMONY_STORE,
     inject: [VALKEY_CLIENT],
-    useFactory: (client: ValkeyClient) => new RedisPasskeyChallengeStore(client),
+    useFactory: (client: ValkeyClient) => new RedisPasskeyCeremonyStore(client),
+  },
+  {
+    provide: SIGN_IN_ATTEMPT_LIMITER,
+    inject: [VALKEY_CLIENT, SignInLimitConfig],
+    useFactory: (client: ValkeyClient, config: SignInLimitConfig) =>
+      new RedisSignInAttemptLimiter(client, config),
   },
   {
     provide: UNIT_OF_WORK,
@@ -92,6 +124,11 @@ const PORT_BINDINGS: Provider[] = [
     inject: [UNIT_OF_WORK],
     useFactory: (unitOfWork: TypeOrmUnitOfWork) =>
       new TypeOrmAdminUserRepository(unitOfWork, readPostgresUniqueViolation),
+  },
+  {
+    provide: ADMIN_SESSION_REPOSITORY,
+    inject: [UNIT_OF_WORK],
+    useFactory: (unitOfWork: TypeOrmUnitOfWork) => new TypeOrmAdminSessionRepository(unitOfWork),
   },
   {
     provide: INSTALLATION_REPOSITORY,

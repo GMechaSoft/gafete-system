@@ -1,6 +1,6 @@
 import { HttpAppConfig } from '@adapters/http-common';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Matches } from 'class-validator';
+import { IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 
 /** An origin without path: HTTPS, or plain HTTP on localhost for development (ADR-013 §5). */
 const ADMIN_WEB_ORIGIN = /^(?:https:\/\/[a-z0-9.-]+|http:\/\/localhost)(?::\d{1,5})?$/;
@@ -25,4 +25,22 @@ export class AdminApiConfig extends HttpAppConfig {
   @IsOptional()
   @IsString()
   SERVER_CODE?: string;
+
+  /** Inactivity that ends a session opened without "Keep me signed in" (ADR-015 §3). */
+  @IsInt()
+  @Min(1)
+  @Max(1_440)
+  SESSION_IDLE_MINUTES: number = 30;
+
+  /** Longest life of any session, however much it is used (ADR-015 §3). */
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  SESSION_MAX_DAYS: number = 30;
+
+  /** How long a passkey verification allows sensitive actions (ADR-015 §4). */
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  REAUTHENTICATION_MINUTES: number = 5;
 }

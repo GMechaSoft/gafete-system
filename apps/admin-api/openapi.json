@@ -125,6 +125,244 @@
           "setup"
         ]
       }
+    },
+    "/sign-in": {
+      "post": {
+        "operationId": "SignInController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingSignInResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The same answer for every reason (CA-04)."
+          },
+          "429": {
+            "description": "Too many failures: see Retry-After."
+          }
+        },
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/sign-in/passkey": {
+      "post": {
+        "operationId": "SignInController_complete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sets the session cookie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The sign-in expired or the passkey was rejected."
+          }
+        },
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/session": {
+      "get": {
+        "operationId": "SessionController_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      },
+      "delete": {
+        "operationId": "SessionController_signOut",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "This session is closed."
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/session/all": {
+      "delete": {
+        "operationId": "SessionController_signOutEverywhere",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Every session of the user is closed, this one's too."
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/session/reauthentication/passkey-options": {
+      "post": {
+        "operationId": "SessionController_startReauthentication",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyPromptResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/session/reauthentication": {
+      "post": {
+        "operationId": "SessionController_completeReauthentication",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Sensitive actions are allowed for a few minutes."
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          },
+          "422": {
+            "description": "The prompt expired or was not verified."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/session/passkeys/passkey-options": {
+      "post": {
+        "operationId": "SessionController_startPasskeyAddition",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyPromptResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/session/passkeys": {
+      "post": {
+        "operationId": "SessionController_completePasskeyAddition",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The user may sign in with the new passkey."
+          },
+          "401": {
+            "description": "No active session, or it needs the passkey again."
+          },
+          "409": {
+            "description": "The passkey is already registered."
+          },
+          "422": {
+            "description": "The prompt expired or was not verified."
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
     }
   },
   "info": {
@@ -268,6 +506,141 @@
         "required": [
           "userId",
           "username"
+        ]
+      },
+      "StartSignInRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 256
+          },
+          "keepSignedIn": {
+            "type": "boolean",
+            "default": false,
+            "description": "\"Keep me signed in\"."
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "PendingSignInResponse": {
+        "type": "object",
+        "properties": {
+          "signInToken": {
+            "type": "string",
+            "description": "Sent back in the last step. Secret, single use, 5 minutes."
+          },
+          "passkeyAction": {
+            "type": "string",
+            "enum": [
+              "VERIFY",
+              "REGISTER"
+            ],
+            "description": "REGISTER when the user has no passkey yet."
+          },
+          "passkeyOptions": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "WebAuthn PublicKeyCredentialRequestOptionsJSON to verify, or PublicKeyCredentialCreationOptionsJSON to register."
+          },
+          "mustChangePassword": {
+            "type": "boolean",
+            "description": "Whether the last step must include a new password."
+          }
+        },
+        "required": [
+          "signInToken",
+          "passkeyAction",
+          "passkeyOptions",
+          "mustChangePassword"
+        ]
+      },
+      "CompleteSignInRequest": {
+        "type": "object",
+        "properties": {
+          "signInToken": {
+            "type": "string"
+          },
+          "passkeyResponse": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "WebAuthn AuthenticationResponseJSON or RegistrationResponseJSON."
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 128,
+            "description": "Only when mustChangePassword was true."
+          }
+        },
+        "required": [
+          "signInToken",
+          "passkeyResponse"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "HR_VIEWER",
+              "HR_MANAGER",
+              "ADMINISTRATOR"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "role"
+        ]
+      },
+      "PasskeyPromptResponse": {
+        "type": "object",
+        "properties": {
+          "ceremonyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "passkeyOptions": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Options for navigator.credentials, as JSON."
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "passkeyOptions"
+        ]
+      },
+      "PasskeyAnswerRequest": {
+        "type": "object",
+        "properties": {
+          "ceremonyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "passkeyResponse": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "WebAuthn AuthenticationResponseJSON or RegistrationResponseJSON."
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "passkeyResponse"
         ]
       }
     }

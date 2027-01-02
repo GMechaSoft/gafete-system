@@ -1,6 +1,6 @@
 import { HttpPlatformModule } from '@adapters/http-common';
 import { PostgresConfig } from '@adapters/persistence-typeorm-postgres';
-import { ValkeyConfig } from '@adapters/token-store-redis';
+import { SignInLimitConfig, ValkeyConfig } from '@adapters/token-store-redis';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { AdminApiConfig } from './admin-api.config.js';
@@ -12,7 +12,7 @@ import { AdminIdentityModule } from './admin-identity.module.js';
  */
 @Module({
   imports: [
-    HttpPlatformModule.forRoot(AdminApiConfig, [PostgresConfig, ValkeyConfig]),
+    HttpPlatformModule.forRoot(AdminApiConfig, [PostgresConfig, ValkeyConfig, SignInLimitConfig]),
     CqrsModule.forRoot(),
     AdminIdentityModule,
   ],
