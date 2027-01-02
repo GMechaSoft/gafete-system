@@ -11,23 +11,22 @@ import {
 } from '@core/domain';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { AUDIT_PUBLISHER, type AuditPublisher } from '../../sdk/ports/audit-publisher.js';
 import {
   COMMON_PASSWORD_CHECKER,
   type CommonPasswordChecker,
 } from '../../sdk/ports/common-password-checker.js';
-import { ID_GENERATOR, type IdGenerator } from '../../sdk/ports/id-generator.js';
 import { PASSWORD_HASHER, type PasswordHasher } from '../../sdk/ports/password-hasher.js';
 import { UNIT_OF_WORK, type UnitOfWork } from '../../sdk/ports/unit-of-work.js';
 import {
   AdminIdentityAuditEvents,
   AdminIdentityAuditSources,
 } from '../admin-identity-audit-events.js';
+import { AdminIdentityAudit } from '../admin-identity-audit.js';
 import { SetupErrorCodes } from '../admin-identity-errors.js';
 import {
-  PASSKEY_CHALLENGE_STORE,
-  type PasskeyChallengeStore,
-} from '../ports/passkey-challenge-store.js';
+  PASSKEY_CEREMONY_STORE,
+  type PasskeyCeremonyStore,
+} from '../ports/passkey-ceremony-store.js';
 import {
   PASSKEY_VERIFIER,
   type PasskeyVerifier,
@@ -46,13 +45,12 @@ export class CompleteFirstAdministratorSetupHandler implements ICommandHandler<C
     @Inject(SetupGate) private readonly gate: SetupGate,
     @Inject(COMMON_PASSWORD_CHECKER) private readonly commonPasswords: CommonPasswordChecker,
     @Inject(PASSKEY_VERIFIER) private readonly passkeys: PasskeyVerifier,
-    @Inject(PASSKEY_CHALLENGE_STORE) private readonly challenges: PasskeyChallengeStore,
+    @Inject(PASSKEY_CEREMONY_STORE) private readonly ceremonies: PasskeyCeremonyStore,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
     @Inject(ADMIN_USER_REPOSITORY) private readonly adminUsers: AdminUserRepository,
     @Inject(INSTALLATION_REPOSITORY) private readonly installation: InstallationRepository,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
-    @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
-    @Inject(AUDIT_PUBLISHER) private readonly auditPublisher: AuditPublisher,
+    @Inject(AdminIdentityAudit) private readonly audit: AdminIdentityAudit,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -82,16 +80,9 @@ export class CompleteFirstAdministratorSetupHandler implements ICommandHandler<C
     });
 
     // After commit; never the server code or the password (ADR-014 §4).
-    this.auditPublisher.publish({
-      eventId: this.ids.newId(),
-      type: AdminIdentityAuditEvents.ADMINISTRATOR_CREATED,
-      occurredAt: administrator.createdAt,
-      origin: 'server',
-      details: {
-        adminUserId: administrator.id,
-        source: AdminIdentityAuditSources.SETUP_WIZARD,
-        ...(command.ipAddress === undefined ? {} : { ipAddress: command.ipAddress }),
-      },
+    this.audit.record(AdminIdentityAuditEvents.ADMINISTRATOR_CREATED, command.ipAddress, {
+      adminUserId: administrator.id,
+      source: AdminIdentityAuditSources.SETUP_WIZARD,
     });
 
     return { userId: administrator.id, username: administrator.username };
@@ -101,7 +92,7 @@ export class CompleteFirstAdministratorSetupHandler implements ICommandHandler<C
     username: string,
     { registrationId, response }: PasskeyAnswer,
   ): Promise<{ userId: string; passkey: RegisteredPasskey }> {
-    const pending = await this.challenges.consume(registrationId);
+    const pending = await this.ceremonies.consume('SETUP', registrationId);
     if (pending?.username !== username) {
       throw new BusinessRuleViolationError(
         SetupErrorCodes.PASSKEY_REGISTRATION_EXPIRED,
