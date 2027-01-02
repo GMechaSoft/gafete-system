@@ -2,7 +2,11 @@ import {
   AdministrativeRoles,
   type AdministrativeRole,
 } from '../authorization/administrative-permissions.js';
-import { EMAIL_RULE, USERNAME_RULE } from '../sdk/credentials/account-identifiers.js';
+import {
+  AccountIdentifierFormats,
+  EMAIL_RULE,
+  USERNAME_RULE,
+} from '../sdk/credentials/account-identifiers.js';
 import { checkChosenPassword } from '../sdk/credentials/chosen-password.js';
 import type { PasswordCredential } from '../sdk/credentials/password-credential.js';
 import type { Clock } from '../sdk/time/clock.js';
@@ -36,7 +40,7 @@ export interface AdminUserState extends AdminUserProfile {
  * owns its password credential and its passkeys, the two sign-in factors (ADR-013).
  */
 export class AdminUser {
-  readonly #state: AdminUserState;
+  #state: AdminUserState;
 
   private constructor(state: AdminUserState) {
     this.#state = state;
@@ -84,6 +88,26 @@ export class AdminUser {
     });
   }
 
+  /**
+   * Checks the password that replaces a generated one (RF-11, ADR-023 §1) and throws a
+   * `DomainValidationError` on the `newPassword` field.
+   */
+  static checkNewPassword(password: string, isCommonPassword: (password: string) => boolean): void {
+    const validation = new ValidationSet(AdminIdentityErrorCodes.INVALID_NEW_PASSWORD);
+    checkChosenPassword(validation, 'newPassword', password, isCommonPassword);
+    validation.throwIfInvalid();
+  }
+
+  /** Whether any account could have this normalized username. */
+  static isPossibleUsername(username: string): boolean {
+    return AccountIdentifierFormats.USERNAME.test(username);
+  }
+
+  /** The form usernames are stored and looked up in. */
+  static normalizeUsername(username: string): string {
+    return normalizeText(username).toLowerCase();
+  }
+
   /** Rebuilds a stored account without validating it; for persistence mappers only (ADR-007). */
   static reconstitute(state: AdminUserState): AdminUser {
     return new AdminUser({ ...state, passkeys: [...state.passkeys] });
@@ -120,12 +144,38 @@ export class AdminUser {
   get createdAt(): Date {
     return this.#state.createdAt;
   }
+
+  get isEnabled(): boolean {
+    return this.status === AdminUserStatuses.ENABLED;
+  }
+
+  /** Enabled and with a password that has not expired (CA-31, CA-45). */
+  canSignIn(clock: Clock): boolean {
+    return this.isEnabled && !this.credential.hasExpired(clock);
+  }
+
+  replaceCredential(credential: PasswordCredential): void {
+    this.#state = { ...this.#state, credential };
+  }
+
+  /** An account may have several passkeys and sign in with any of them (CA-37). */
+  addPasskey(passkey: Passkey): void {
+    this.#state = { ...this.#state, passkeys: [...this.passkeys, passkey] };
+  }
+
+  /** Keeps the counter of the last signature, which reveals a cloned authenticator. */
+  recordPasskeyUse(credentialId: string, signatureCounter: number): void {
+    const passkeys = this.passkeys.map((passkey) =>
+      passkey.credentialId === credentialId ? { ...passkey, signatureCounter } : passkey,
+    );
+    this.#state = { ...this.#state, passkeys };
+  }
 }
 
 /** Lower case, so uniqueness ignores case on any database engine (ADR-022 §2). */
 function normalizeProfile({ username, email }: AdminUserProfile): AdminUserProfile {
   return {
-    username: normalizeText(username).toLowerCase(),
+    username: AdminUser.normalizeUsername(username),
     email: normalizeText(email).toLowerCase(),
   };
 }

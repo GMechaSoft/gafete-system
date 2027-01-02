@@ -10,6 +10,24 @@ export interface AdminUserRepository {
    */
   add(adminUser: AdminUser): Promise<void>;
 
+  /** Usernames are compared normalized, ignoring case. */
+  findByUsername(username: string): Promise<AdminUser | null>;
+
+  findById(id: string): Promise<AdminUser | null>;
+
+  /**
+   * Reads the account and holds it until the current unit of work ends. Whoever changes what
+   * lets an account sign in locks it first, so a sign-in cannot finish with stale data.
+   */
+  findByIdForUpdate(id: string): Promise<AdminUser | null>;
+
+  /**
+   * Stores the changes of an existing account and its passkeys.
+   *
+   * @throws {ConflictError} with `AdminIdentityErrorCodes.PASSKEY_TAKEN`.
+   */
+  update(adminUser: AdminUser): Promise<void>;
+
   /** Whether any Administrator exists, whatever its status. */
   existsAdministrator(): Promise<boolean>;
 }
