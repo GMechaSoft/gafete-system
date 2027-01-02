@@ -1,7 +1,7 @@
 import type { MigrationInterface } from 'typeorm';
 import { CreateCollaboratorsMigration } from './1796515200000-create-collaborators.js';
-
 import { CreateAdminIdentityMigration } from './1798473600000-create-admin-identity.js';
+import { CreateAdminSessionsMigration } from './1798484400000-create-admin-sessions.js';
 
 export type MigrationClass = new () => MigrationInterface;
 
@@ -13,4 +13,5 @@ export type MigrationClass = new () => MigrationInterface;
 export const POSTGRES_MIGRATIONS: readonly MigrationClass[] = [
   CreateCollaboratorsMigration,
   CreateAdminIdentityMigration,
+  CreateAdminSessionsMigration,
 ];

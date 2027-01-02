@@ -8,21 +8,35 @@ export interface PasskeyRegistrationUser {
   readonly username: string;
 }
 
-export interface PasskeyRegistrationRequest {
+export interface PasskeyRequest {
   /** Random value the authenticator must sign; stored until the answer arrives. */
   readonly challenge: string;
-  /** `PublicKeyCredentialCreationOptionsJSON` for `navigator.credentials.create()`. */
+  /** Options for `navigator.credentials.create()` or `.get()`, as JSON. */
   readonly options: WebAuthnJson;
 }
 
 export type RegisteredPasskey = Omit<Passkey, 'registeredAt'>;
+export type PasskeyUse = Pick<Passkey, 'credentialId' | 'signatureCounter'>;
 
 /** WebAuthn on the server (ADR-013 §3), always with user verification. */
 export interface PasskeyVerifier {
-  createRegistration(user: PasskeyRegistrationUser): Promise<PasskeyRegistrationRequest>;
+  /** Authenticators that already hold one of `existing` refuse to register again. */
+  createRegistration(
+    user: PasskeyRegistrationUser,
+    existing?: readonly Passkey[],
+  ): Promise<PasskeyRequest>;
 
   /** The registered passkey, or `null` when the response does not prove it. */
   verifyRegistration(challenge: string, response: WebAuthnJson): Promise<RegisteredPasskey | null>;
+
+  createAuthentication(allowed: readonly Passkey[]): Promise<PasskeyRequest>;
+
+  /** Which of the `allowed` passkeys signed the challenge, or `null` when none did. */
+  verifyAuthentication(
+    challenge: string,
+    response: WebAuthnJson,
+    allowed: readonly Passkey[],
+  ): Promise<PasskeyUse | null>;
 }
 
 export const PASSKEY_VERIFIER = Symbol('PasskeyVerifier');

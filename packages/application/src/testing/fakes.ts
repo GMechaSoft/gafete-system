@@ -16,9 +16,13 @@ import type { UnitOfWork } from '../sdk/ports/unit-of-work.js';
 
 export class FixedClock implements Clock {
   constructor(
-    private readonly instant: Date,
+    private instant: Date,
     readonly timeZone = 'America/Bogota',
   ) {}
+
+  advance(elapsedMs: number): void {
+    this.instant = new Date(this.instant.getTime() + elapsedMs);
+  }
 
   now(): Date {
     return new Date(this.instant);

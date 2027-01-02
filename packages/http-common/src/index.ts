@@ -1,3 +1,4 @@
+export { ALLOW_ANONYMOUS, AllowAnonymous } from './authentication/allow-anonymous.js';
 export { bootstrapHttpApplication } from './bootstrap/bootstrap-http-application.js';
 export {
   configureHttpApplication,

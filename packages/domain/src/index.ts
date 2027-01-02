@@ -3,6 +3,18 @@
 export * from './sdk/index.js';
 
 export {
+  ADMIN_SESSION_REPOSITORY,
+  type AdminSessionRepository,
+  type InactiveSessionBounds,
+} from './admin-identity/admin-session-repository.js';
+export {
+  ADMIN_SESSION_POLICY,
+  AdminSession,
+  isRecentPasskeyVerification,
+  type AdminSessionPolicy,
+  type AdminSessionState,
+} from './admin-identity/admin-session.js';
+export {
   AdminIdentityErrorCodes,
   AdminUserStatuses,
   type AdminUserStatus,

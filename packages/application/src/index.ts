@@ -25,17 +25,21 @@ export {
 export {
   AdminIdentityAuditEvents,
   AdminIdentityAuditSources,
+  type AdminIdentityAuditEvent,
 } from './admin-identity/admin-identity-audit-events.js';
-export { SetupErrorCodes } from './admin-identity/admin-identity-errors.js';
+export { AdminIdentityAudit } from './admin-identity/admin-identity-audit.js';
+export { AdminSessionErrorCodes, SetupErrorCodes } from './admin-identity/admin-identity-errors.js';
 export {
-  PASSKEY_CHALLENGE_STORE,
-  type PasskeyChallengeStore,
-  type PendingPasskeyRegistration,
-} from './admin-identity/ports/passkey-challenge-store.js';
+  PASSKEY_CEREMONY_STORE,
+  type PasskeyCeremonies,
+  type PasskeyCeremonyPurpose,
+  type PasskeyCeremonyStore,
+} from './admin-identity/ports/passkey-ceremony-store.js';
 export {
   PASSKEY_VERIFIER,
-  type PasskeyRegistrationRequest,
   type PasskeyRegistrationUser,
+  type PasskeyRequest,
+  type PasskeyUse,
   type PasskeyVerifier,
   type RegisteredPasskey,
   type WebAuthnJson,
@@ -62,6 +66,41 @@ export {
   type PasskeyRegistrationDto,
 } from './admin-identity/setup/start-first-administrator-setup.command.js';
 export { StartFirstAdministratorSetupHandler } from './admin-identity/setup/start-first-administrator-setup.handler.js';
+
+export { AuthenticateAdminSessionCommand } from './admin-identity/session/authenticate-admin-session.command.js';
+export { AuthenticateAdminSessionHandler } from './admin-identity/session/authenticate-admin-session.handler.js';
+export type { AuthenticatedAdminSession } from './admin-identity/session/authenticated-admin-session.js';
+export { CompletePasskeyAdditionHandler } from './admin-identity/session/complete-passkey-addition.handler.js';
+export { CompleteReauthenticationHandler } from './admin-identity/session/complete-reauthentication.handler.js';
+export {
+  CompletePasskeyAdditionCommand,
+  StartPasskeyAdditionCommand,
+} from './admin-identity/session/passkey-addition.commands.js';
+export type {
+  PasskeyPromptAnswer,
+  PasskeyPromptDto,
+} from './admin-identity/session/passkey-prompt.js';
+export {
+  CompleteReauthenticationCommand,
+  StartReauthenticationCommand,
+} from './admin-identity/session/reauthentication.commands.js';
+export { RecentPasskeyGate } from './admin-identity/session/recent-passkey-gate.js';
+export { SignOutAdminCommand } from './admin-identity/session/sign-out-admin.command.js';
+export { SignOutAdminHandler } from './admin-identity/session/sign-out-admin.handler.js';
+export { StartPasskeyAdditionHandler } from './admin-identity/session/start-passkey-addition.handler.js';
+export { StartReauthenticationHandler } from './admin-identity/session/start-reauthentication.handler.js';
+export {
+  CompleteAdminSignInCommand,
+  type OpenedAdminSessionDto,
+  type PasskeySignInInput,
+} from './admin-identity/sign-in/complete-admin-sign-in.command.js';
+export { CompleteAdminSignInHandler } from './admin-identity/sign-in/complete-admin-sign-in.handler.js';
+export {
+  StartAdminSignInCommand,
+  type AdminCredentialsInput,
+  type PendingSignInDto,
+} from './admin-identity/sign-in/start-admin-sign-in.command.js';
+export { StartAdminSignInHandler } from './admin-identity/sign-in/start-admin-sign-in.handler.js';
 
 export {
   assertAdministrativePermission,
@@ -93,4 +132,11 @@ export {
 } from './sdk/ports/common-password-checker.js';
 export { ID_GENERATOR, type IdGenerator } from './sdk/ports/id-generator.js';
 export { PASSWORD_HASHER, type PasswordHasher } from './sdk/ports/password-hasher.js';
+export { SECRET_TOKENS, type SecretTokens } from './sdk/ports/secret-tokens.js';
+export {
+  SIGN_IN_ATTEMPT_LIMITER,
+  type SignInAttempt,
+  type SignInAttemptLimiter,
+  type SignInSubject,
+} from './sdk/ports/sign-in-attempt-limiter.js';
 export { UNIT_OF_WORK, type UnitOfWork } from './sdk/ports/unit-of-work.js';

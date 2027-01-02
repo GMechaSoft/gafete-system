@@ -1,3 +1,4 @@
+export { TypeOrmAdminSessionRepository } from './admin-identity/typeorm-admin-session.repository.js';
 export { TypeOrmAdminUserRepository } from './admin-identity/typeorm-admin-user.repository.js';
 export { TypeOrmInstallationRepository } from './admin-identity/typeorm-installation.repository.js';
 export { TypeOrmCollaboratorRepository } from './collaborator/typeorm-collaborator.repository.js';

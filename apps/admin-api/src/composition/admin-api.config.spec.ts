@@ -24,4 +24,12 @@ describe('AdminApiConfig', () => {
       );
     },
   );
+
+  it('uses the suggested session durations by default (ADR-015 §3–4)', () => {
+    expect(loadConfig(AdminApiConfig, valid)).toMatchObject({
+      SESSION_IDLE_MINUTES: 30,
+      SESSION_MAX_DAYS: 30,
+      REAUTHENTICATION_MINUTES: 5,
+    });
+  });
 });

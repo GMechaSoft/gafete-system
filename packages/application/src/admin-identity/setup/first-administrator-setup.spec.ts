@@ -6,7 +6,7 @@ import {
   FakeServerCodeVerifier,
   InMemoryAdminUserRepository,
   InMemoryInstallationRepository,
-  InMemoryPasskeyChallengeStore,
+  InMemoryPasskeyCeremonyStore,
 } from '../../testing/admin-identity-fakes.js';
 import {
   FixedClock,
@@ -14,6 +14,7 @@ import {
   RecordingUnitOfWork,
   SequentialIdGenerator,
 } from '../../testing/fakes.js';
+import { AdminIdentityAudit } from '../admin-identity-audit.js';
 import { CompleteFirstAdministratorSetupCommand } from './complete-first-administrator-setup.command.js';
 import { CompleteFirstAdministratorSetupHandler } from './complete-first-administrator-setup.handler.js';
 import type { FirstAdministratorInput } from './first-administrator-input.js';
@@ -34,7 +35,7 @@ function createWizard(serverCode: string | null = 'the-server-code') {
   const unitOfWork = new RecordingUnitOfWork();
   const adminUsers = new InMemoryAdminUserRepository(unitOfWork);
   const installation = new InMemoryInstallationRepository(unitOfWork);
-  const challenges = new InMemoryPasskeyChallengeStore();
+  const challenges = new InMemoryPasskeyCeremonyStore();
   const audit = new RecordingAuditPublisher(unitOfWork);
   const gate = new SetupGate(adminUsers, new FakeServerCodeVerifier(serverCode));
   const commonPasswords = { isCommon: (password: string) => password === 'password1234' };
@@ -44,6 +45,7 @@ function createWizard(serverCode: string | null = 'the-server-code') {
     hash: (password: string) => Promise.resolve(`hashed:${password}`),
     verify: () => Promise.resolve(false),
   };
+  const clock = new FixedClock(NOW);
   const start = new StartFirstAdministratorSetupHandler(
     gate,
     commonPasswords,
@@ -60,9 +62,8 @@ function createWizard(serverCode: string | null = 'the-server-code') {
     adminUsers,
     installation,
     unitOfWork,
-    ids,
-    audit,
-    new FixedClock(NOW),
+    new AdminIdentityAudit(audit, ids, clock),
+    clock,
   );
   return {
     adminUsers,

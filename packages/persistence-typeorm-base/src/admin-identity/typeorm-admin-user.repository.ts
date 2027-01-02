@@ -1,9 +1,10 @@
 import {
   AdminIdentityErrorCodes,
   AdministrativeRoles,
-  type AdminUser,
+  AdminUser,
   type AdminUserRepository,
 } from '@core/domain';
+import { In, type FindOneOptions } from 'typeorm';
 import { translateUniqueViolation } from '../sdk/errors/translate-unique-violation.js';
 import type { UniqueViolationReader } from '../sdk/errors/unique-violation-reader.js';
 import type { TypeOrmUnitOfWork } from '../sdk/transactions/typeorm-unit-of-work.js';
@@ -43,9 +44,71 @@ export class TypeOrmAdminUserRepository implements AdminUserRepository {
     );
   }
 
+  findByUsername(username: string): Promise<AdminUser | null> {
+    return this.load({ where: { username: AdminUser.normalizeUsername(username) } });
+  }
+
+  findById(id: string): Promise<AdminUser | null> {
+    return this.load({ where: { id } });
+  }
+
+  findByIdForUpdate(id: string): Promise<AdminUser | null> {
+    return this.load({ where: { id }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  async update(adminUser: AdminUser): Promise<void> {
+    const { adminUser: record, passkeys } = this.#mapper.toPersistence(adminUser);
+    await translateUniqueViolation(
+      () =>
+        this.unitOfWork.run(async () => {
+          const { entityManager } = this.unitOfWork;
+          const { id: adminUserId } = record;
+          await entityManager.update(AdminUserEntity, { id: adminUserId }, record);
+
+          const stored = await entityManager.findBy(AdminPasskeyEntity, { adminUserId });
+          const storedIds = new Set(stored.map(({ credentialId }) => credentialId));
+          const keptIds = new Set(passkeys.map(({ credentialId }) => credentialId));
+          const removedIds = [...storedIds].filter((credentialId) => !keptIds.has(credentialId));
+          if (removedIds.length > 0) {
+            await entityManager.delete(AdminPasskeyEntity, {
+              adminUserId,
+              credentialId: In(removedIds),
+            });
+          }
+          for (const passkey of passkeys) {
+            const { credentialId, signatureCounter } = passkey;
+            if (storedIds.has(credentialId)) {
+              // Of a registered passkey only the counter changes.
+              await entityManager.update(
+                AdminPasskeyEntity,
+                { adminUserId, credentialId },
+                { signatureCounter },
+              );
+            } else {
+              // An insert, never an upsert: it must not take over another account's passkey.
+              await entityManager.insert(AdminPasskeyEntity, passkey);
+            }
+          }
+        }),
+      this.readUniqueViolation,
+      CONFLICT_CODES_BY_CONSTRAINT,
+    );
+  }
+
   existsAdministrator(): Promise<boolean> {
     return this.unitOfWork.entityManager.existsBy(AdminUserEntity, {
       role: AdministrativeRoles.ADMINISTRATOR,
     });
+  }
+
+  private async load(options: FindOneOptions<AdminUserEntity>): Promise<AdminUser | null> {
+    const { entityManager } = this.unitOfWork;
+    const adminUser = await entityManager.findOne(AdminUserEntity, options);
+    if (!adminUser) return null;
+    const passkeys = await entityManager.find(AdminPasskeyEntity, {
+      where: { adminUserId: adminUser.id },
+      order: { registeredAt: 'ASC' },
+    });
+    return this.#mapper.toDomain({ adminUser, passkeys });
   }
 }
