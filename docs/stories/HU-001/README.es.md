@@ -41,7 +41,7 @@ Documentos relacionados fuera de la historia:
 
 - Arquitectura objetivo y stack: [`../../architecture/overview.es.md`](../../architecture/overview.es.md)
 - Lecciones de proyectos previos: [`../../architecture/reference-projects.es.md`](../../architecture/reference-projects.es.md)
-- Decisiones: [índice de ADRs](../../../README.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-023`](../../adr/ADR-023-chosen-passwords-sign-in-limits-and-setup-flow.es.md).
+- Decisiones: [índice de ADRs](../../../README.md#índice-de-adrs). Todos aceptados: [`ADR-001`](../../adr/ADR-001-mobile-app.es.md) a [`ADR-024`](../../adr/ADR-024-admin-sign-in-and-session-api.es.md).
 
 ## Historial
 

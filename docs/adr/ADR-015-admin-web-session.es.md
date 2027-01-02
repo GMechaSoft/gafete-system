@@ -2,7 +2,7 @@
 
 > Versión en inglés: [ADR-015-admin-web-session.en.md](ADR-015-admin-web-session.en.md)
 
-**Estado:** Aceptado · **Fecha:** 2026-12-04 · **Relacionado:** RF-11, RF-12, RNF-SEG-03, [ADR-009](ADR-009-backend-architecture.es.md), [ADR-011](ADR-011-angular-admin-web.es.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.es.md)
+**Estado:** Aceptado, concretado por [ADR-024](ADR-024-admin-sign-in-and-session-api.es.md) · **Fecha:** 2026-12-04 · **Relacionado:** RF-11, RF-12, RNF-SEG-03, [ADR-009](ADR-009-backend-architecture.es.md), [ADR-011](ADR-011-angular-admin-web.es.md), [ADR-013](ADR-013-passkey-second-factor-for-admin-web.es.md)
 
 ## Contexto
 
@@ -13,17 +13,17 @@
 
 ## Decisión
 
-1. **Sesión en el servidor.** Al completar el segundo factor, el backend crea una sesión en PostgreSQL (usuario, si se pidió mantenerla, creación, última actividad, caducidad absoluta, revocación) y entrega un identificador aleatorio de 32 bytes. Solo se guarda su hash, como con los tokens del QR ([ADR-010](ADR-010-identifiers-and-qr-tokens.es.md)).
+1. **Sesión en el servidor.** Al completar el segundo factor, el backend crea una sesión en PostgreSQL (usuario, si se pidió mantenerla, creación, última actividad, caducidad absoluta, última verificación de la llave) y entrega un identificador aleatorio de 32 bytes. Solo se guarda su hash, como con los tokens del QR ([ADR-010](ADR-010-identifiers-and-qr-tokens.es.md)). Revocar la sesión borra su fila.
 2. **Cookie, nunca almacenamiento accesible desde JavaScript:** `__Host-session`, con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. Angular no ve ni maneja la credencial; no se usan `localStorage`, `sessionStorage` ni JWT en el navegador.
 3. **Duración:**
 
    | Opción al iniciar sesión | Cookie | La sesión termina |
    | --- | --- | --- |
    | Sin marcar | De sesión (sin `Max-Age`) | Al cerrar el navegador o tras **30 min** sin actividad |
-   | «Mantener sesión activa» | Persistente | Se renueva con el uso hasta un tope absoluto de **30 días** desde el inicio de sesión |
+   | «Mantener sesión activa» | Persistente | Dura hasta un tope absoluto de **30 días** desde el inicio de sesión |
 
    Los valores son sugeridos y configurables. La última actividad se actualiza como mucho una vez por minuto, para no escribir en cada petición.
-4. **Reautenticación en acciones sensibles:** crear o habilitar Administradores, restablecer llaves, regenerar contraseñas de colaboradores y cambiar roles exigen una aserción de llave de acceso de los últimos **5 min**. Sin ella, la API responde `401` con `code: REAUTHENTICATION_REQUIRED` y la web pide la llave antes de reintentar. Una cookie robada no basta para esas acciones.
+4. **Reautenticación en acciones sensibles:** crear o habilitar Administradores, restablecer llaves, regenerar contraseñas de colaboradores, cambiar roles y registrar otra llave propia exigen una aserción de llave de acceso de los últimos **5 min**. Sin ella, la API responde `401` con `code: REAUTHENTICATION_REQUIRED` y la web pide la llave antes de reintentar. Una cookie robada no basta para esas acciones.
 5. **Revocación:** cerrar sesión borra la sesión en el servidor y la cookie. Deshabilitar la cuenta, restablecer sus llaves, cambiar su rol o cambiar su contraseña revoca todas sus sesiones. El usuario puede cerrar todas sus sesiones abiertas.
 6. **Fijación y CSRF:** el identificador se emite de nuevo tras completar el segundo factor; nunca se reutiliza uno anterior al inicio de sesión. Además de `SameSite=Strict`, las peticiones que cambian estado exigen el *token* XSRF de doble envío que Angular `HttpClient` gestiona de forma nativa (cookie `XSRF-TOKEN` legible y cabecera `X-XSRF-TOKEN`).
 7. Ni el identificador de sesión ni su cookie se escriben en logs ni en auditoría. Inicio y cierre de sesión, reautenticaciones y revocaciones son eventos auditables (RF-09).

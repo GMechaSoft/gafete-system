@@ -133,3 +133,4 @@ Verifiable digital badge system: unified Client/Collaborator mobile app, React w
 | [021](docs/adr/ADR-021-collaborator-onboarding.en.md) | Collaborator onboarding: data, initial credential and authorization in the application layer | Accepted |
 | [022](docs/adr/ADR-022-typeorm-persistence-and-integration-tests.en.md) | TypeORM persistence: unit of work, uniqueness and integration tests | Accepted |
 | [023](docs/adr/ADR-023-chosen-passwords-sign-in-limits-and-setup-flow.en.md) | Chosen passwords, sign-in attempt limits and the first-Administrator wizard flow | Accepted |
+| [024](docs/adr/ADR-024-admin-sign-in-and-session-api.en.md) | Sign-in and session API of the admin web app | Accepted |
